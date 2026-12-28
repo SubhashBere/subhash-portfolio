@@ -1,0 +1,53 @@
+:root {
+  /* Colour System — Warm Luxury Light */
+  --color-porcelain: #F6F4EF;
+  --color-white: #FFFFFF;
+  --color-graphite: #202124;
+  --color-graphite-soft: rgba(32, 33, 36, 0.72);
+  --color-graphite-muted: rgba(32, 33, 36, 0.52);
+  --color-champagne: #B99A65;
+  --color-champagne-soft: rgba(185, 154, 101, 0.16);
+  --color-ice-blue: #8CCFE8;
+  --color-ice-blue-soft: rgba(140, 207, 232, 0.22);
+  --color-mist: #DCE1E3;
+
+  /* Glass & Surfaces */
+  --surface-glass: rgba(246, 244, 239, 0.76);
+  --surface-glass-strong: rgba(255, 255, 255, 0.88);
+  --border-hairline: rgba(32, 33, 36, 0.1);
+
+  /* Typography */
+  --font-display: 'Instrument Serif', 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Type Scale */
+  --text-hero: clamp(3rem, 7.2vw, 6.25rem);
+  --text-h1: clamp(2.25rem, 4.5vw, 4rem);
+  --text-h2: clamp(1.75rem, 3vw, 2.75rem);
+  --text-body-lg: clamp(1.0625rem, 1.3vw, 1.25rem);
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
+  --text-mono-xs: 0.75rem;
+
+  /* Spacing & Layout */
+  --container-max: 1380px;
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --header-height: 76px;
+
+  /* Radii & Motion */
+  --radius-sm: 4px;
+  --radius-md: 12px;
+  --radius-pill: 999px;
+  --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 240ms;
+  --duration-med: 520ms;
+  --duration-slow: 900ms;
+
+  /* Z-index layers */
+  --z-canvas: 0;
+  --z-content: 10;
+  --z-header: 40;
+  --z-hud: 50;
+  --z-modal: 80;
+}

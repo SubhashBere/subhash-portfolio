@@ -1,0 +1,494 @@
+/* EXACT REFERENCE-MATCHED ABOVE-THE-FOLD SHOWCASE */
+
+.site-header {
+  height: 68px;
+  background: linear-gradient(to bottom, rgba(247, 243, 236, 0.88), rgba(247, 243, 236, 0.42));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.header-nav a {
+  position: relative;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #2c2d30;
+  padding-bottom: 4px;
+}
+
+.header-nav a.is-active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: #202124;
+}
+
+.connect-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.48rem 0.4rem 1.05rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(32, 33, 36, 0.14);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #202124;
+  transition: transform 220ms var(--ease-cinematic), background 220ms var(--ease-cinematic);
+}
+
+.connect-pill:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+.connect-pill .arrow-circle {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #202124;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+}
+
+/* Above-the-fold Hero Viewport — tightly frames headline + 3 Featured Cards + Arcade Strip */
+.hero-showcase {
+  position: relative;
+  z-index: var(--z-content);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 86px clamp(1.25rem, 3.6vw, 3.25rem) 1.25rem;
+  max-width: 1480px;
+  margin: 0 auto;
+  pointer-events: none;
+}
+
+/* Subtle bright ivory left readability veil so text stays ultra-crisp over the 3D scene */
+.hero-showcase::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    rgba(247, 243, 236, 0.82) 0%,
+    rgba(247, 243, 236, 0.42) 32%,
+    rgba(247, 243, 236, 0.0) 58%
+  );
+  pointer-events: none;
+}
+
+.hero-top-copy {
+  max-width: 610px;
+  padding-top: clamp(1rem, 4.5vh, 3.5rem);
+  padding-bottom: clamp(1.25rem, 3vh, 2.25rem);
+  pointer-events: auto;
+}
+
+.hero-headline-exact {
+  font-family: var(--font-display);
+  font-size: clamp(2.85rem, 5.2vw, 4.9rem);
+  font-weight: 400;
+  line-height: 0.96;
+  letter-spacing: -0.02em;
+  color: #191a1d;
+  text-transform: uppercase;
+  margin-bottom: 0.95rem;
+}
+
+.hero-headline-exact .line-1 {
+  font-size: 0.72em;
+  letter-spacing: 0.02em;
+  display: block;
+  margin-bottom: 0.08em;
+}
+
+.hero-headline-exact .line-2 {
+  display: block;
+  font-weight: 400;
+}
+
+.hero-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #2f3136;
+  margin-bottom: 1.35rem;
+}
+
+.hero-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.btn-pill-dark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.72rem 1.45rem;
+  border-radius: 999px;
+  background: #18191b;
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 8px 22px rgba(24, 25, 27, 0.16);
+  transition: transform 220ms var(--ease-cinematic), box-shadow 220ms var(--ease-cinematic);
+}
+
+.btn-pill-dark:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(24, 25, 27, 0.24);
+}
+
+.btn-watch-demo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.62rem 1.15rem 0.62rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(32, 33, 36, 0.12);
+  backdrop-filter: blur(8px);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #1f2023;
+  transition: background 220ms var(--ease-cinematic);
+}
+
+.btn-watch-demo:hover {
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.btn-watch-demo .play-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(32, 33, 36, 0.28);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6rem;
+  padding-left: 2px;
+}
+
+/* LOWER DOCK — Featured Projects 3-card row + Play Experience + My Skills */
+.hero-lower-dock {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.dock-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 0.15rem;
+}
+
+.dock-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #18191b;
+  line-height: 1.2;
+}
+
+.dock-sub {
+  font-size: 0.76rem;
+  color: #46484d;
+}
+
+.dock-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #18191b;
+}
+
+.dock-link .mini-circle {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #18191b;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+}
+
+/* 3 Wide Featured Cards */
+.featured-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.feat-card {
+  position: relative;
+  height: clamp(162px, 21vh, 198px);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0.95rem 1.15rem;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  box-shadow: 0 14px 36px rgba(24, 26, 30, 0.14);
+  background-size: cover;
+  background-position: center;
+  transition: transform 280ms var(--ease-cinematic), box-shadow 280ms var(--ease-cinematic);
+}
+
+.feat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 22px 48px rgba(24, 26, 30, 0.2);
+}
+
+.feat-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(16, 18, 22, 0.72) 0%,
+    rgba(16, 18, 22, 0.34) 55%,
+    rgba(16, 18, 22, 0.12) 100%
+  );
+  pointer-events: none;
+}
+
+.feat-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.feat-badge {
+  align-self: flex-start;
+  font-size: 0.68rem;
+  font-weight: 500;
+  padding: 0.24rem 0.68rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(8px);
+}
+
+.feat-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.feat-bottom h3 {
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.18;
+  margin-bottom: 0.2rem;
+}
+
+.feat-bottom p {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.feat-arrow {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.18);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+}
+
+/* Bottom Glass Shelf: Play Experience + 3 Game Thumbnails + My Skills Icons */
+.bottom-shelf {
+  display: grid;
+  grid-template-columns: 1.05fr 1.65fr 1.05fr;
+  align-items: center;
+  gap: 1.1rem;
+  background: rgba(246, 243, 237, 0.84);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 14px;
+  padding: 0.8rem 1.2rem;
+  box-shadow: 0 10px 28px rgba(24, 26, 30, 0.08);
+}
+
+.play-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.play-meta h4 {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #18191b;
+}
+
+.play-meta p {
+  font-size: 0.68rem;
+  color: #54565c;
+}
+
+.play-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  padding: 0.42rem 0.85rem;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #d5d9dc;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #18191b;
+}
+
+.game-thumb-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.game-thumb-card {
+  position: relative;
+  height: 58px;
+  border-radius: 10px;
+  overflow: hidden;
+  text-align: left;
+  padding: 0.48rem 0.68rem;
+  display: flex;
+  align-items: flex-end;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background-size: cover;
+  background-position: center;
+  transition: transform 200ms var(--ease-cinematic);
+}
+
+.game-thumb-card:hover {
+  transform: translateY(-2px);
+}
+
+.game-thumb-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(14, 16, 20, 0.72), rgba(14, 16, 20, 0.14));
+}
+
+.game-thumb-card span {
+  position: relative;
+  z-index: 1;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.skills-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  border-left: 1px solid rgba(32, 33, 36, 0.1);
+  padding-left: 1rem;
+}
+
+.skills-inline h4 {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #18191b;
+}
+
+.skills-inline p {
+  font-size: 0.68rem;
+  color: #54565c;
+}
+
+.skill-icon-badges {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+.skill-chip {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #e1e4e6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: #202124;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+}
+
+/* Compact Floating GPU Telemetry Pill (doesn't overlap dock!) */
+.telemetry-float {
+  position: fixed;
+  right: 1rem;
+  bottom: 0.85rem;
+  z-index: var(--z-hud);
+  min-width: auto;
+  padding: 0.48rem 0.78rem;
+}
+
+.telemetry-float .telemetry-body {
+  min-width: 240px;
+}
+
+@media (max-width: 1120px) {
+  .bottom-shelf {
+    grid-template-columns: 1fr;
+  }
+  .skills-inline {
+    border-left: none;
+    border-top: 1px solid rgba(32, 33, 36, 0.1);
+    padding-left: 0;
+    padding-top: 0.75rem;
+  }
+}
+
+@media (max-width: 820px) {
+  .featured-row,
+  .game-thumb-row {
+    grid-template-columns: 1fr;
+  }
+  .feat-card {
+    height: 156px;
+  }
+  .telemetry-float {
+    display: none;
+  }
+}

@@ -1,19 +1,23 @@
-import React, { Component, ReactNode } from "react";
+import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 interface Props {
   fallback?: ReactNode;
   children: ReactNode;
 }
 
-export class ErrorBoundary extends Component<Props> {
-  state = { hasError: false } as any;
+interface State {
+  hasError: boolean;
+}
 
-  static getDerivedStateFromError() {
+export class ErrorBoundary extends Component<Props, State> {
+  state: State = { hasError: false };
+
+  static getDerivedStateFromError(): State {
     return { hasError: true };
   }
 
-  componentDidCatch(error: Error, info: any) {
-    console.error("ErrorBoundary caught:", error, info);
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('ErrorBoundary caught:', error, info);
   }
 
   render() {

@@ -1,0 +1,160 @@
+export const PROJECTS = [
+  {
+    id: 'glimmora-diamond-ar',
+    title: 'Glimmora Diamond AR',
+    subtitle: 'Virtual Try-On Experience',
+    category: 'ar',
+    badge: 'AR Experience',
+    image: './images/proj-diamond-ar.jpg',
+    description: 'Real-time ring, necklace, and earring virtual try-on powered by Unity and MediaPipe tracking.',
+    tags: ['Unity', 'MediaPipe', 'WebGL'],
+    featured: true,
+    published: true,
+  },
+  {
+    id: 'vintage-museum-vr',
+    title: 'Vintage Cars & Bikes Museum VR',
+    subtitle: 'Immersive Museum Tour',
+    category: 'vr',
+    badge: 'VR Experience',
+    image: './images/proj-museum-vr.jpg',
+    description: 'An immersive Unity 3D museum experience showcasing vintage automobiles and motorcycles.',
+    tags: ['Unity 3D', 'VR', 'Lighting'],
+    featured: true,
+    published: true,
+  },
+  {
+    id: 'fruit-catcher-phygital',
+    title: 'Fruit Catcher Phygital Game',
+    subtitle: 'Gesture Based Fun',
+    category: 'phygital',
+    badge: 'Phygital Game',
+    image: './images/proj-fruit-phygital.jpg',
+    description: 'Gesture-controlled game using real-time hand tracking with OpenCV and Unity.',
+    tags: ['Unity', 'OpenCV', 'YOLO'],
+    featured: true,
+    published: true,
+  },
+  {
+    id: 'dino-world-ar',
+    title: 'Dino World AR',
+    subtitle: 'Animated AR Encounters',
+    category: 'ar',
+    badge: 'AR Experience',
+    image: './images/proj-dino-ar.jpg',
+    description: 'Interactive AR experience with user-friendly interfaces and animated dinosaur models.',
+    tags: ['ARCore', 'ARKit', 'C#'],
+    featured: false,
+    published: true,
+  },
+  {
+    id: 'vr-construction-training',
+    title: 'VR Construction Training',
+    subtitle: 'Safety Simulation',
+    category: 'vr',
+    badge: 'VR Training',
+    image: './images/proj-vr-construction.jpg',
+    description: 'Realistic virtual-reality simulation designed to optimize construction safety and training.',
+    tags: ['Unity 3D', 'VR', 'C#'],
+    featured: false,
+    published: true,
+  },
+  {
+    id: 'interior-design-vr',
+    title: 'Interior Design in VR',
+    subtitle: 'Virtual Crafting Spaces',
+    category: 'vr',
+    badge: 'VR Experience',
+    image: './images/proj-interior-vr.jpg',
+    description: 'Interactive virtual-reality crafting spaces for exploring and customizing interior design.',
+    tags: ['Unity 3D', 'VR', 'Shaders'],
+    featured: false,
+    published: true,
+  },
+];
+
+export const GAMES = [
+  {
+    id: 'fruit-slice',
+    title: 'Fruit Slice',
+    shortTitle: 'Fruit<br/>Slice',
+    category: 'Hand Tracking · HTML5',
+    image: './images/proj-fruit-phygital.jpg',
+    gradient: 'linear-gradient(135deg,#2a1f16,#c86f28)',
+    url: './games/fruit-slice/fruitslice.HTML',
+    status: 'Play Live',
+    instructions: 'Move your hand (webcam) or swipe with mouse/touch to slice flying fruit while avoiding bombs.',
+    note: '',
+  },
+  {
+    id: 'pose-cricket',
+    title: 'Pose Tracked Cricket',
+    shortTitle: 'Pose Tracked<br/>Cricket',
+    category: 'Computer Vision · WebGL',
+    image: '',
+    gradient: 'linear-gradient(135deg,#18364a 0%,#2d6d8e 55%,#7cbbe0 100%)',
+    url: '',
+    status: 'R2 Ready · 15 MB',
+    instructions: 'Real-time pose-tracked batting game built with webcam vision.',
+    note: 'Source located at D:\\HandTrackable_Games\\PoseTracked_CricketGame_V4 (15.4 MB). Upload to Cloudflare R2 and paste the hosted URL in /admin → Games.',
+  },
+  {
+    id: 'flying-bird',
+    title: 'Bird Adventure',
+    shortTitle: 'Bird<br/>Adventure',
+    category: 'Motion Game · WebGL',
+    image: '',
+    gradient: 'linear-gradient(135deg,#2d4c3b 0%,#5f8e68 55%,#d4b886 100%)',
+    url: '',
+    status: 'R2 Ready · 177 MB',
+    instructions: 'Flap and navigate through environments using hand gestures or keyboard/click.',
+    note: 'Source located at D:\\HandTrackable_Games\\FlyingbrirdGame_V3-subhash (177 MB). Upload to Cloudflare R2 and paste the hosted URL in /admin → Games.',
+  },
+];
+
+export const SKILLS = [
+  {
+    group: 'XR Development',
+    items: ['Unity 3D', 'ARCore & ARKit', 'AR Foundation', 'Meta Quest & WebXR', 'SteamVR'],
+  },
+  {
+    group: 'Computer Vision',
+    items: ['OpenCV', 'Python', 'YOLO', 'MediaPipe', 'Multi-Camera Calibration'],
+  },
+  {
+    group: 'Web & 3D',
+    items: ['Three.js', 'WebGL', 'GLSL Shaders', 'JavaScript ES Modules', 'HTML5 / CSS3'],
+  },
+  {
+    group: 'Game & Systems',
+    items: ['C#', 'Socket.IO', 'REST APIs', '120+ FPS Optimization', 'Physics & Lighting'],
+  },
+  {
+    group: 'Creative Tools',
+    items: ['Figma', 'Git & GitHub', 'Adobe Creative Cloud', 'UI / UX Prototyping'],
+  },
+];
+
+export const EXPERIENCES = [
+  {
+    period: '04/2026 – 08/2026',
+    role: 'XR Software Engineer',
+    company: 'Glimmora International · Pune',
+    summary:
+      'Developing real-time AR jewelry try-on applications (ring, necklace, earring) using Unity, C#, and MediaPipe face/hand/body tracking across Android, iOS, and WebGL.',
+  },
+  {
+    period: '01/2025 – 03/2026',
+    role: 'Unity3D & XR Game Developer',
+    company: 'Albatross Game Studio',
+    summary:
+      'Built AR/VR and phygital games powered by Unity 3D, OpenCV, Python, YOLO, Socket.IO, and calibration dashboards targeting 120+ FPS across PC, VR, and mobile.',
+  },
+  {
+    period: '02/2024 – 12/2024',
+    role: 'Unity Developer',
+    company: 'Meta Extended Reality (MXR)',
+    summary:
+      'Delivered Dino World AR, Sea World AR, VR Construction Training Simulation, VR Mall, VR Patient Safety Training, and AR Interactive Tree using AR Foundation, ARCore, ARKit, and C#.',
+  },
+];

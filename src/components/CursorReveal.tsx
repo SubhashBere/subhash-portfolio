@@ -1,4 +1,3 @@
-import { colors } from '../design/tokens';
 import {
   useEffect,
   useRef,

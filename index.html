@@ -3,22 +3,82 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Subhash Bere — XR Software Engineer &amp; Immersive Experience Developer</title>
     <meta
       name="description"
-      content="Subhash Bere builds interactive Unity, XR, and computer-vision experiences."
+      content="Subhash Bere — XR Software Engineer specializing in Unity 3D, AR/VR, Computer Vision, WebXR, and interactive phygital experiences."
     />
-    <meta name="theme-color" content="#080e19" />
-    <title>Subhash Bere — Unity XR & Computer Vision</title>
-    <!--
-      THESIS: A cinematic, original WebGL aperture frames Subhash's real XR and computer-vision work.
-      OWN-WORLD: Midnight blue, warm gold, restrained glass, and a distant low-poly skyline; no borrowed assets or copied frames.
-      STORY: Recruiters and studios explore documented projects and experience, then contact Subhash; the owner edits content in a separate protected workspace.
-      FIRST VIEWPORT: A floating capsule dock sits above a three-part composition: identity at left, Subhash's portrait in the central golden ring, and real selected projects at right.
-      FORM: A full-screen Three.js stage anchors the hero; cursor agents snake after a moving pointer, then orbit when it pauses. Scroll reveals stay restrained and reduced-motion aware.
-    -->
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <header id="top-nav" class="top-nav">
+      <a href="#/" class="nav-brand" aria-label="Subhash Bere Home">
+        <svg class="nav-monogram" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="34" height="34" rx="5" fill="#F6F4EF" stroke="#DCE1E3" stroke-width="1.5" />
+          <path
+            d="M10.5 13.5C10.5 11.567 12.067 10 14 10H18.5C20.433 10 22 11.567 22 13.5C22 15.433 20.433 17 18.5 17H14C12.067 17 10.5 18.567 10.5 20.5C10.5 22.433 12.067 24 14 24H19.5"
+            stroke="#111111"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+          <path
+            d="M21.5 10V24H24.5C26.157 24 27.5 22.657 27.5 21C27.5 19.343 26.157 18 24.5 18H21.5"
+            stroke="#B99A65"
+            stroke-width="1.9"
+            stroke-linecap="round"
+          />
+        </svg>
+        <span class="nav-brand-text">Subhash Bere</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#/work">Work</a>
+        <a href="#/arcade">Playstation</a>
+        <a href="#/about">About</a>
+        <a href="#/expertise">Expertise</a>
+        <a href="#/contact">Contact</a>
+      </nav>
+
+      <a href="#/contact" class="nav-cta-pill">
+        <span>Let&apos;s Connect</span>
+        <span class="dot-arrow" aria-hidden="true">&nearr;</span>
+      </a>
+      <a href="#/work" class="mobile-menu-btn">Work</a>
+    </header>
+
+    <div id="app"></div>
+
+    <!-- Isolated Click-to-Load Game Sandbox Modal -->
+    <div id="arcade-modal" class="arcade-modal" hidden role="dialog" aria-modal="true" aria-labelledby="arcade-modal-title">
+      <div class="arcade-modal-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1rem;">
+          <div>
+            <p class="eyebrow" style="margin-bottom:0.2rem;">Playable Experience &middot; Isolated Sandbox</p>
+            <h3 id="arcade-modal-title" style="font-family:var(--font-display); font-size:1.85rem; font-weight:400;">Game Preview</h3>
+          </div>
+          <div style="display:flex; gap:0.5rem;">
+            <button type="button" id="arcade-fullscreen" class="btn-light-pill" hidden>Fullscreen &nearr;</button>
+            <button type="button" id="arcade-close" class="btn-dark-pill">Close</button>
+          </div>
+        </div>
+        <p id="arcade-modal-desc" style="color:rgba(17,17,17,0.72); font-size:0.92rem; line-height:1.6;" hidden></p>
+        <iframe
+          id="arcade-iframe"
+          title="Playable Browser Game"
+          style="width:100%; height:64vh; border:1px solid #DCE1E3; border-radius:10px; background:#0f1216;"
+          allow="camera; microphone; fullscreen; autoplay"
+          sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms"
+          hidden
+        ></iframe>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
   </body>
 </html>
