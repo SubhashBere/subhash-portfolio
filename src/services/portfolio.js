@@ -1,92 +1,110 @@
 import { supabase, isSupabaseConfigured } from './supabase.js';
+import { PROJECTS, GAMES } from '../data/siteData.js';
 
-/**
- * CV-verified fallback snapshot used automatically whenever Supabase
- * environment variables are not configured or the network is unavailable.
- */
-export const fallbackProjects = [
-  {
-    id: 'glimmora-diamond-ar',
-    title: 'Glimmora Diamond AR',
-    subtitle: 'Virtual Try-On Experience',
-    category: 'ar',
-    badge: 'AR Experience',
-    image_url: './images/proj-diamond-ar.jpg',
-    description: 'Real-time ring, necklace, and earring virtual try-on powered by Unity and MediaPipe tracking.',
-    tags: ['Unity', 'MediaPipe', 'WebGL'],
-    featured: true,
-  },
-  {
-    id: 'vintage-museum-vr',
-    title: 'Vintage Cars & Bikes Museum VR',
-    subtitle: 'Immersive Museum Tour',
-    category: 'vr',
-    badge: 'VR Experience',
-    image_url: './images/proj-museum-vr.jpg',
-    description: 'An immersive Unity 3D museum experience showcasing vintage automobiles and motorcycles.',
-    tags: ['Unity 3D', 'VR', 'Lighting'],
-    featured: true,
-  },
-  {
-    id: 'fruit-catcher-phygital',
-    title: 'Fruit Catcher Phygital Game',
-    subtitle: 'Gesture Based Fun',
-    category: 'phygital',
-    badge: 'Phygital Game',
-    image_url: './images/proj-fruit-phygital.jpg',
-    description: 'Gesture-controlled game using real-time hand tracking with OpenCV and Unity.',
-    tags: ['Unity', 'OpenCV', 'YOLO'],
-    featured: true,
-  },
-  {
-    id: 'dino-world-ar',
-    title: 'Dino World AR',
-    subtitle: 'AR Experience',
-    category: 'ar',
-    badge: 'AR Experience',
-    image_url: './images/proj-dino-ar.jpg',
-    description: 'Interactive AR experience with user-friendly interfaces and animated dinosaur models.',
-    tags: ['ARCore', 'ARKit', 'C#'],
-    featured: false,
-  },
-  {
-    id: 'vr-construction-training',
-    title: 'VR Construction Training',
-    subtitle: 'Safety Simulation',
-    category: 'vr',
-    badge: 'VR Training',
-    image_url: './images/proj-vr-construction.jpg',
-    description: 'Realistic virtual-reality simulation designed to optimize construction safety and training.',
-    tags: ['Unity 3D', 'VR', 'C#'],
-    featured: false,
-  },
-  {
-    id: 'interior-design-vr',
-    title: 'Interior Design in VR',
-    subtitle: 'Virtual Crafting Spaces',
-    category: 'vr',
-    badge: 'VR Experience',
-    image_url: './images/proj-interior-vr.jpg',
-    description: 'Interactive virtual-reality crafting spaces for exploring and customizing interior design.',
-    tags: ['Unity 3D', 'VR', 'Shaders'],
-    featured: false,
-  },
-];
+function normalizeProject(row) {
+  return {
+    id: row.id,
+    title: row.title || '',
+    subtitle: row.subtitle || '',
+    category: row.category || 'ar',
+    badge: row.badge || (row.category ? row.category.toUpperCase() : 'XR Project'),
+    summary: row.summary || row.description || '',
+    description: row.summary || row.description || '',
+    tags: Array.isArray(row.tags) ? row.tags : [],
+    link_url: row.link_url || '',
+    image_url: row.image_url || row.image || './images/proj-diamond-ar.jpg',
+    image: row.image_url || row.image || './images/proj-diamond-ar.jpg',
+    featured: Boolean(row.featured),
+    sort_order: Number.isFinite(row.sort_order) ? row.sort_order : 0,
+    published: row.published !== false,
+  };
+}
+
+function normalizeGame(row) {
+  return {
+    id: row.id,
+    slug: row.slug || row.id,
+    title: row.title || '',
+    shortTitle: (row.title || '').replace(/\s+/, '<br/>'),
+    category: row.category || 'WebGL',
+    status: row.status || (row.game_url ? 'Play Live' : 'R2 Ready'),
+    instructions: row.instructions || '',
+    game_url: row.game_url || row.url || '',
+    url: row.game_url || row.url || '',
+    image_url: row.image_url || row.image || '',
+    image: row.image_url || row.image || '',
+    gradient: row.gradient || 'linear-gradient(135deg,#18364a 0%,#2d6d8e 55%,#7cbbe0 100%)',
+    note: row.game_url || row.url ? '' : 'No playable URL configured yet. Add a hosted HTML5 or Unity WebGL URL in /admin → Games.',
+    sort_order: Number.isFinite(row.sort_order) ? row.sort_order : 0,
+    published: row.published !== false,
+  };
+}
 
 export async function fetchPublishedProjects() {
   if (!isSupabaseConfigured || !supabase) {
-    return { projects: fallbackProjects, source: 'snapshot' };
+    return { projects: PROJECTS.map(normalizeProject), source: 'snapshot' };
   }
-
   const { data, error } = await supabase
     .from('projects')
     .select('*')
     .eq('published', true)
-    .order('sort_order', { ascending: true });
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: true });
 
-  if (error || !data || data.length === 0) {
-    return { projects: fallbackProjects, source: 'snapshot' };
+  if (error || !data) {
+    return { projects: PROJECTS.map(normalizeProject), source: 'snapshot' };
   }
+  return { projects: data.map(normalizeProject), source: 'supabase' };
+}
 
-  return { projects: data, source: 'supabase' };
+export async function fetchAllProjectsForAdmin() {
+  if (!isSupabaseConfigured || !supabase) return PROJECTS.map(normalizeProject);
+  const { data, error } = await supabase
+    .from('projects')
+    .select('*')
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: true });
+  if (error || !data) return [];
+  return data.map(normalizeProject);
+}
+
+export async function fetchPublishedGames() {
+  if (!isSupabaseConfigured || !supabase) {
+    return { games: GAMES.map(normalizeGame), source: 'snapshot' };
+  }
+  const { data, error } = await supabase
+    .from('games')
+    .select('*')
+    .eq('published', true)
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: true });
+
+  if (error || !data) {
+    return { games: GAMES.map(normalizeGame), source: 'snapshot' };
+  }
+  return { games: data.map(normalizeGame), source: 'supabase' };
+}
+
+export async function fetchAllGamesForAdmin() {
+  if (!isSupabaseConfigured || !supabase) return GAMES.map(normalizeGame);
+  const { data, error } = await supabase
+    .from('games')
+    .select('*')
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: true });
+  if (error || !data) return [];
+  return data.map(normalizeGame);
+}
+
+export async function uploadPortfolioMedia(file, folder = 'uploads') {
+  if (!supabase) throw new Error('Supabase is not configured.');
+  const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const { error } = await supabase.storage.from('portfolio-media').upload(path, file, {
+    cacheControl: '3600',
+    upsert: false,
+  });
+  if (error) throw error;
+  const { data } = supabase.storage.from('portfolio-media').getPublicUrl(path);
+  return data.publicUrl;
 }

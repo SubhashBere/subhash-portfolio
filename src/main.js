@@ -1,7 +1,13 @@
 import './styles/app.css';
 import { Router } from './core/Router.js';
 import { PROJECTS, GAMES } from './data/siteData.js';
-import { fetchPublishedProjects } from './services/portfolio.js';
+import {
+  fetchPublishedProjects,
+  fetchAllProjectsForAdmin,
+  fetchPublishedGames,
+  fetchAllGamesForAdmin,
+  uploadPortfolioMedia,
+} from './services/portfolio.js';
 import { supabase } from './services/supabase.js';
 import {
   renderHomePage,
@@ -22,13 +28,22 @@ const modalFrame = document.getElementById('arcade-iframe');
 const modalFullscreen = document.getElementById('arcade-fullscreen');
 const closeBtn = document.getElementById('arcade-close');
 
-let activeProjects = PROJECTS;
-let adminTab = 'overview';
+let publicProjects = PROJECTS;
+let publicGames = GAMES;
+let adminProjects = PROJECTS;
+let adminGames = GAMES;
+
+let adminState = {
+  activeTab: 'overview',
+  editingProject: null,
+  editingGame: null,
+  showProjectForm: false,
+  showGameForm: false,
+  statusMessage: '',
+};
 
 function setActiveNav(route) {
-  if (topNav) {
-    topNav.classList.toggle('is-solid', route !== '/');
-  }
+  if (topNav) topNav.classList.toggle('is-solid', route !== '/');
   document.querySelectorAll('.nav-links a').forEach((link) => {
     const href = link.getAttribute('href').replace(/^#/, '');
     link.classList.toggle('is-active', href === route || (route === '/' && href === '/work'));
@@ -36,12 +51,14 @@ function setActiveNav(route) {
 }
 
 function openGameModal(gameId) {
-  const game = GAMES.find((g) => g.id === gameId);
+  const pool = [...adminGames, ...publicGames];
+  const game = pool.find((g) => g.id === gameId || g.slug === gameId);
   if (!game || !modal || !modalTitle) return;
 
   modalTitle.textContent = game.title;
-  if (game.url && modalFrame) {
-    modalFrame.src = game.url;
+  const playUrl = game.url || game.game_url || '';
+  if (playUrl && modalFrame) {
+    modalFrame.src = playUrl;
     modalFrame.hidden = false;
     if (modalDesc) modalDesc.hidden = true;
     if (modalFullscreen) modalFullscreen.hidden = false;
@@ -52,7 +69,7 @@ function openGameModal(gameId) {
     }
     if (modalDesc) {
       modalDesc.hidden = false;
-      modalDesc.textContent = game.note || game.instructions;
+      modalDesc.textContent = game.note || game.instructions || 'No playable URL configured yet.';
     }
     if (modalFullscreen) modalFullscreen.hidden = true;
   }
@@ -72,13 +89,28 @@ if (modalFullscreen && modalFrame) {
   });
 }
 
+async function refreshPublicData() {
+  const [projRes, gameRes] = await Promise.all([fetchPublishedProjects(), fetchPublishedGames()]);
+  if (projRes.projects.length > 0) publicProjects = projRes.projects;
+  if (gameRes.games.length > 0) publicGames = gameRes.games;
+}
+
+async function refreshAdminData() {
+  const [allProj, allGames] = await Promise.all([fetchAllProjectsForAdmin(), fetchAllGamesForAdmin()]);
+  adminProjects = allProj;
+  adminGames = allGames;
+  await refreshPublicData();
+}
+
+function setToast(msg) {
+  adminState.statusMessage = msg;
+}
+
 function bindPageEvents(route) {
-  // Game launch buttons (Home + Arcade)
   document.querySelectorAll('[data-launch-game]').forEach((btn) => {
     btn.addEventListener('click', () => openGameModal(btn.dataset.launchGame));
   });
 
-  // Work page filter pills
   if (route === '/work') {
     const pills = document.querySelectorAll('.filter-pill');
     const cards = document.querySelectorAll('.archive-card');
@@ -93,53 +125,269 @@ function bindPageEvents(route) {
     });
   }
 
-  // Contact form
   const contactForm = document.getElementById('contact-form');
   if (contactForm) {
     contactForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const status = document.getElementById('contact-status');
       if (status) {
-        status.textContent = 'Thank you — message received! (Connect Supabase Edge Function for email delivery.)';
+        status.textContent = 'Thank you — message received!';
       }
       contactForm.reset();
     });
   }
 
-  // Admin route interactions
   if (route === '/admin') {
-    const loginForm = document.getElementById('admin-login-form');
-    if (loginForm && supabase) {
-      loginForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const status = document.getElementById('admin-auth-status');
-        const fd = new FormData(loginForm);
-        const { error } = await supabase.auth.signInWithPassword({
-          email: fd.get('email'),
-          password: fd.get('password'),
-        });
-        if (error) {
-          if (status) status.textContent = error.message;
-        } else {
-          renderRoute('/admin');
-        }
-      });
-    }
+    bindAdminEvents();
+  }
+}
 
-    document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        adminTab = btn.dataset.adminTab;
-        renderRoute('/admin');
+function bindAdminEvents() {
+  const loginForm = document.getElementById('admin-login-form');
+  if (loginForm && supabase) {
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const status = document.getElementById('admin-auth-status');
+      const fd = new FormData(loginForm);
+      const { error } = await supabase.auth.signInWithPassword({
+        email: fd.get('email'),
+        password: fd.get('password'),
       });
+      if (error) {
+        if (status) status.textContent = error.message;
+      } else {
+        setToast('Signed in successfully.');
+        renderRoute('/admin');
+      }
     });
+  }
 
-    const signOutBtn = document.getElementById('admin-signout');
-    if (signOutBtn && supabase) {
-      signOutBtn.addEventListener('click', async () => {
-        await supabase.auth.signOut();
+  document.querySelectorAll('[data-admin-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      adminState.activeTab = btn.dataset.adminTab;
+      adminState.showProjectForm = false;
+      adminState.showGameForm = false;
+      adminState.editingProject = null;
+      adminState.editingGame = null;
+      adminState.statusMessage = '';
+      renderRoute('/admin');
+    });
+  });
+
+  document.querySelectorAll('[data-admin-quick]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.adminQuick === 'add-project') {
+        adminState.activeTab = 'projects';
+        adminState.showProjectForm = true;
+        adminState.editingProject = null;
+      } else if (btn.dataset.adminQuick === 'add-game') {
+        adminState.activeTab = 'games';
+        adminState.showGameForm = true;
+        adminState.editingGame = null;
+      }
+      renderRoute('/admin');
+    });
+  });
+
+  const signOutBtn = document.getElementById('admin-signout');
+  if (signOutBtn && supabase) {
+    signOutBtn.addEventListener('click', async () => {
+      await supabase.auth.signOut();
+      adminState.statusMessage = '';
+      renderRoute('/admin');
+    });
+  }
+
+  // ===== PROJECT CRUD =====
+  const addProjBtn = document.getElementById('btn-open-add-project');
+  if (addProjBtn) {
+    addProjBtn.addEventListener('click', () => {
+      adminState.showProjectForm = true;
+      adminState.editingProject = null;
+      renderRoute('/admin');
+    });
+  }
+
+  const cancelProjBtn = document.getElementById('cancel-project-form');
+  if (cancelProjBtn) {
+    cancelProjBtn.addEventListener('click', () => {
+      adminState.showProjectForm = false;
+      adminState.editingProject = null;
+      renderRoute('/admin');
+    });
+  }
+
+  document.querySelectorAll('[data-edit-project]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      adminState.editingProject = adminProjects.find((p) => p.id === btn.dataset.editProject) || null;
+      adminState.showProjectForm = true;
+      renderRoute('/admin');
+    });
+  });
+
+  document.querySelectorAll('[data-toggle-project-pub]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const next = btn.dataset.current !== '1';
+      const { error } = await supabase.from('projects').update({ published: next }).eq('id', btn.dataset.toggleProjectPub);
+      setToast(error ? error.message : next ? 'Project published.' : 'Project moved to draft.');
+      await refreshAdminData();
+      renderRoute('/admin');
+    });
+  });
+
+  document.querySelectorAll('[data-delete-project]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!confirm('Delete this project permanently?')) return;
+      const { error } = await supabase.from('projects').delete().eq('id', btn.dataset.deleteProject);
+      setToast(error ? error.message : 'Project deleted.');
+      await refreshAdminData();
+      renderRoute('/admin');
+    });
+  });
+
+  const projForm = document.getElementById('admin-project-form');
+  if (projForm && supabase) {
+    projForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const status = document.getElementById('project-form-status');
+      const saveBtn = document.getElementById('save-project-btn');
+      saveBtn.disabled = true;
+      if (status) status.textContent = 'Saving...';
+
+      try {
+        const fd = new FormData(projForm);
+        let imageUrl = String(fd.get('image_url') || '').trim() || null;
+        const file = fd.get('cover_file');
+        if (file && file.size > 0) {
+          if (status) status.textContent = 'Uploading image...';
+          imageUrl = await uploadPortfolioMedia(file, 'projects');
+        }
+
+        const tags = String(fd.get('tags') || '')
+          .split(',')
+          .map((t) => t.trim())
+          .filter(Boolean);
+
+        const payload = {
+          title: String(fd.get('title') || '').trim(),
+          subtitle: String(fd.get('subtitle') || '').trim(),
+          category: String(fd.get('category') || 'ar'),
+          badge: String(fd.get('badge') || '').trim(),
+          summary: String(fd.get('summary') || '').trim(),
+          tags,
+          link_url: String(fd.get('link_url') || '').trim() || null,
+          image_url: imageUrl,
+          sort_order: Number(fd.get('sort_order') || 0),
+          featured: fd.get('featured') === 'on',
+          published: fd.get('published') === 'on',
+        };
+
+        const editId = projForm.dataset.editId;
+        const { error } = editId
+          ? await supabase.from('projects').update(payload).eq('id', editId)
+          : await supabase.from('projects').insert(payload);
+
+        if (error) throw error;
+
+        adminState.showProjectForm = false;
+        adminState.editingProject = null;
+        setToast(editId ? 'Project updated!' : 'Project added to portfolio!');
+        await refreshAdminData();
         renderRoute('/admin');
-      });
-    }
+      } catch (err) {
+        if (status) status.textContent = err.message || 'Failed to save project.';
+        saveBtn.disabled = false;
+      }
+    });
+  }
+
+  // ===== GAME CRUD =====
+  const addGameBtn = document.getElementById('btn-open-add-game');
+  if (addGameBtn) {
+    addGameBtn.addEventListener('click', () => {
+      adminState.showGameForm = true;
+      adminState.editingGame = null;
+      renderRoute('/admin');
+    });
+  }
+
+  const cancelGameBtn = document.getElementById('cancel-game-form');
+  if (cancelGameBtn) {
+    cancelGameBtn.addEventListener('click', () => {
+      adminState.showGameForm = false;
+      adminState.editingGame = null;
+      renderRoute('/admin');
+    });
+  }
+
+  document.querySelectorAll('[data-edit-game]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      adminState.editingGame = adminGames.find((g) => g.id === btn.dataset.editGame) || null;
+      adminState.showGameForm = true;
+      renderRoute('/admin');
+    });
+  });
+
+  document.querySelectorAll('[data-delete-game]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!confirm('Delete this game permanently?')) return;
+      const { error } = await supabase.from('games').delete().eq('id', btn.dataset.deleteGame);
+      setToast(error ? error.message : 'Game deleted.');
+      await refreshAdminData();
+      renderRoute('/admin');
+    });
+  });
+
+  const gameForm = document.getElementById('admin-game-form');
+  if (gameForm && supabase) {
+    gameForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const status = document.getElementById('game-form-status');
+      const saveBtn = document.getElementById('save-game-btn');
+      saveBtn.disabled = true;
+      if (status) status.textContent = 'Saving...';
+
+      try {
+        const fd = new FormData(gameForm);
+        let imageUrl = String(fd.get('image_url') || '').trim() || null;
+        const file = fd.get('thumb_file');
+        if (file && file.size > 0) {
+          if (status) status.textContent = 'Uploading thumbnail...';
+          imageUrl = await uploadPortfolioMedia(file, 'games');
+        }
+
+        const payload = {
+          title: String(fd.get('title') || '').trim(),
+          slug: String(fd.get('slug') || '')
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9-]+/g, '-'),
+          category: String(fd.get('category') || '').trim(),
+          status: String(fd.get('status') || 'Play Live').trim(),
+          game_url: String(fd.get('game_url') || '').trim() || null,
+          image_url: imageUrl,
+          instructions: String(fd.get('instructions') || '').trim(),
+          sort_order: Number(fd.get('sort_order') || 0),
+          published: fd.get('published') === 'on',
+        };
+
+        const editId = gameForm.dataset.editId;
+        const { error } = editId
+          ? await supabase.from('games').update(payload).eq('id', editId)
+          : await supabase.from('games').insert(payload);
+
+        if (error) throw error;
+
+        adminState.showGameForm = false;
+        adminState.editingGame = null;
+        setToast(editId ? 'Game updated!' : 'Game added to Playstation!');
+        await refreshAdminData();
+        renderRoute('/admin');
+      } catch (err) {
+        if (status) status.textContent = err.message || 'Failed to save game.';
+        saveBtn.disabled = false;
+      }
+    });
   }
 }
 
@@ -149,37 +397,33 @@ async function renderRoute(route) {
 
   let html = '';
   if (route === '/work') {
-    html = renderWorkPage(activeProjects);
+    html = renderWorkPage(publicProjects);
   } else if (route === '/about') {
     html = renderAboutPage();
   } else if (route === '/expertise') {
     html = renderExpertisePage();
   } else if (route === '/arcade') {
-    html = renderArcadePage(GAMES);
+    html = renderArcadePage(publicGames);
   } else if (route === '/contact') {
     html = renderContactPage();
   } else if (route === '/admin') {
     const session = await getAdminSession();
-    html = renderAdminPage({ session, projects: activeProjects, games: GAMES, activeTab: adminTab });
+    if (session) await refreshAdminData();
+    html = renderAdminPage({
+      session,
+      projects: adminProjects,
+      games: adminGames,
+      ...adminState,
+    });
   } else {
-    html = renderHomePage(activeProjects, GAMES);
+    html = renderHomePage(publicProjects, publicGames);
   }
 
   appRoot.innerHTML = html;
   bindPageEvents(route);
 }
 
-// Fetch live Supabase projects if configured, fallback cleanly to CV snapshot
-fetchPublishedProjects().then(({ projects }) => {
-  if (Array.isArray(projects) && projects.length > 0) {
-    activeProjects = projects.map((p) => ({
-      ...p,
-      image: p.image || p.image_url || './images/proj-diamond-ar.jpg',
-      badge: p.badge || p.category || 'XR Project',
-      description: p.description || p.summary || '',
-    }));
-  }
-});
-
 const router = new Router(renderRoute);
-router.start();
+refreshPublicData().finally(() => {
+  router.start();
+});
