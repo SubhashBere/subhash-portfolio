@@ -164,17 +164,30 @@ button {
   position: relative;
   min-height: 100svh;
   width: 100%;
-  background-size: cover;
-  background-position: center 42%;
+  overflow: hidden;
+  background-size: 105% auto;
+  background-position: calc(50% + var(--bg-shift-x, 0px)) calc(42% + var(--bg-shift-y, 0px));
   background-repeat: no-repeat;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  transition: background-position 260ms ease-out;
+}
+
+.home-3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  display: block;
 }
 
 .home-veil {
   position: absolute;
   inset: 0;
+  z-index: 2;
   background:
     linear-gradient(90deg, rgba(249, 245, 238, 0.86) 0%, rgba(249, 245, 238, 0.54) 33%, rgba(249, 245, 238, 0.0) 60%),
     linear-gradient(to top, rgba(244, 241, 235, 0.90) 0%, rgba(244, 241, 235, 0.36) 28%, rgba(244, 241, 235, 0.0) 50%);
@@ -183,7 +196,7 @@ button {
 
 .home-content {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   min-height: 100svh;
   max-width: 1460px;
   width: 100%;
@@ -355,14 +368,30 @@ button {
   background-size: cover;
   background-position: center;
   border: 1px solid rgba(255, 255, 255, 0.78);
-  box-shadow: 0 14px 36px rgba(17, 17, 17, 0.14);
+  box-shadow: 0 14px 36px rgba(17, 17, 17, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.45);
   color: #ffffff;
-  transition: transform 280ms var(--ease), box-shadow 280ms var(--ease);
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 240ms var(--ease), box-shadow 280ms var(--ease);
+}
+
+.glass-project-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.24), transparent 62%);
+  opacity: 0;
+  transition: opacity 260ms var(--ease);
+  pointer-events: none;
 }
 
 .glass-project-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 22px 48px rgba(17, 17, 17, 0.22);
+  transform: translateY(-6px);
+  box-shadow: 0 26px 56px rgba(17, 17, 17, 0.24), 0 0 0 1px rgba(185, 154, 101, 0.45);
+}
+
+.glass-project-card:hover::after {
+  opacity: 1;
 }
 
 .glass-project-card::before {

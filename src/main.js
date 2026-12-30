@@ -11,6 +11,7 @@ import {
   uploadPortfolioMedia,
 } from './services/portfolio.js';
 import { openLevelCompleteGame } from './components/LevelComplete3D.js';
+import { mountHeroWaterOverlay } from './components/HeroWaterOverlay.js';
 import { supabase } from './services/supabase.js';
 import {
   renderHomePage,
@@ -115,7 +116,31 @@ function setToast(msg) {
   adminState.statusMessage = msg;
 }
 
+let disposeHero3D = null;
+
 function bindPageEvents(route) {
+  if (route === '/') {
+    const stage = document.querySelector('.home-stage');
+    if (stage) disposeHero3D = mountHeroWaterOverlay(stage);
+
+    // Subtle 3D tilt + cursor specular sheen on Featured Project cards
+    document.querySelectorAll('.glass-project-card').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width;
+        const py = (e.clientY - r.top) / r.height;
+        const rotY = (px - 0.5) * 9;
+        const rotX = (0.5 - py) * 7;
+        card.style.transform = `perspective(900px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateY(-6px)`;
+        card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+        card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+      });
+      card.addEventListener('pointerleave', () => {
+        card.style.transform = '';
+      });
+    });
+  }
+
   document.querySelectorAll('[data-launch-game]').forEach((btn) => {
     btn.addEventListener('click', () => openGameModal(btn.dataset.launchGame));
   });
@@ -426,6 +451,10 @@ function bindAdminEvents() {
 }
 
 async function renderRoute(route) {
+  if (disposeHero3D) {
+    disposeHero3D();
+    disposeHero3D = null;
+  }
   window.scrollTo(0, 0);
   setActiveNav(route);
 
