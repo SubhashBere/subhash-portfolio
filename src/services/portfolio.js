@@ -108,3 +108,32 @@ export async function uploadPortfolioMedia(file, folder = 'uploads') {
   const { data } = supabase.storage.from('portfolio-media').getPublicUrl(path);
   return data.publicUrl;
 }
+
+export async function submitContactMessage({ name, email, message }) {
+  if (!isSupabaseConfigured || !supabase) {
+    throw new Error('Contact service is not configured yet.');
+  }
+  const cleanName = String(name || '').trim();
+  const cleanEmail = String(email || '').trim();
+  const cleanMessage = String(message || '').trim();
+  if (!cleanName || !cleanEmail || !cleanMessage) {
+    throw new Error('Please fill in your name, email, and message.');
+  }
+  const { error } = await supabase.from('contact_messages').insert({
+    name: cleanName,
+    email: cleanEmail,
+    message: cleanMessage,
+  });
+  if (error) throw error;
+  return true;
+}
+
+export async function fetchContactMessagesForAdmin() {
+  if (!isSupabaseConfigured || !supabase) return [];
+  const { data, error } = await supabase
+    .from('contact_messages')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error || !data) return [];
+  return data;
+}

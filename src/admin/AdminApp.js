@@ -13,6 +13,7 @@ export function renderAdminPage({
   session = null,
   projects = PROJECTS,
   games = GAMES,
+  messages = [],
   activeTab = 'overview',
   editingProject = null,
   editingGame = null,
@@ -77,12 +78,13 @@ export function renderAdminPage({
             <button type="button" data-admin-tab="overview" class="${activeTab === 'overview' ? 'is-active' : ''}">Overview</button>
             <button type="button" data-admin-tab="projects" class="${activeTab === 'projects' ? 'is-active' : ''}">Projects (${projects.length})</button>
             <button type="button" data-admin-tab="games" class="${activeTab === 'games' ? 'is-active' : ''}">Games (${games.length})</button>
+            <button type="button" data-admin-tab="messages" class="${activeTab === 'messages' ? 'is-active' : ''}">Messages (${messages.length})</button>
             <button type="button" id="admin-signout">Sign Out</button>
           </nav>
         </aside>
         <section class="admin-main-area">
           ${statusMessage ? `<div class="admin-toast" role="status">${esc(statusMessage)}</div>` : ''}
-          ${renderAdminTab({ activeTab, projects, games, editingProject, editingGame, showProjectForm, showGameForm })}
+          ${renderAdminTab({ activeTab, projects, games, messages, editingProject, editingGame, showProjectForm, showGameForm })}
         </section>
       </div>
     </main>
@@ -226,7 +228,7 @@ function renderGameForm(game) {
   `;
 }
 
-function renderAdminTab({ activeTab, projects, games, editingProject, editingGame, showProjectForm, showGameForm }) {
+function renderAdminTab({ activeTab, projects, games, messages = [], editingProject, editingGame, showProjectForm, showGameForm }) {
   if (activeTab === 'projects') {
     return `
       <div class="admin-panel-card">
@@ -329,6 +331,48 @@ function renderAdminTab({ activeTab, projects, games, editingProject, editingGam
     `;
   }
 
+  if (activeTab === 'messages') {
+    return `
+      <div class="admin-panel-card">
+        <div class="admin-header-bar">
+          <div>
+            <h2 class="sub-h2" style="margin-bottom:0.2rem;">Contact Messages</h2>
+            <p class="dock-sub">Inquiries submitted via the public Contact form.</p>
+          </div>
+        </div>
+        ${
+          messages.length === 0
+            ? '<p class="dock-sub" style="padding:1rem 0;">No messages yet.</p>'
+            : `<div class="table-wrap">
+                <table class="admin-table">
+                  <thead>
+                    <tr><th>From</th><th>Message</th><th>Received</th><th>Actions</th></tr>
+                  </thead>
+                  <tbody>
+                    ${messages
+                      .map(
+                        (m) => `
+                      <tr>
+                        <td>
+                          <strong>${esc(m.name)}</strong>
+                          <div class="cell-sub">${esc(m.email)}</div>
+                        </td>
+                        <td style="max-width:360px; white-space:pre-wrap;">${esc(m.message)}</td>
+                        <td class="cell-sub">${m.created_at ? esc(new Date(m.created_at).toLocaleDateString()) : '—'}</td>
+                        <td class="actions-cell">
+                          <button type="button" class="act-btn is-danger" data-delete-message="${esc(m.id)}">Delete</button>
+                        </td>
+                      </tr>`
+                      )
+                      .join('')}
+                  </tbody>
+                </table>
+              </div>`
+        }
+      </div>
+    `;
+  }
+
   return `
     <div class="admin-panel-card">
       <div class="admin-header-bar">
@@ -342,7 +386,7 @@ function renderAdminTab({ activeTab, projects, games, editingProject, editingGam
         <div class="admin-stat"><span>Total Projects</span><strong>${projects.length}</strong></div>
         <div class="admin-stat"><span>Featured on Home</span><strong>${projects.filter((p) => p.featured).length}</strong></div>
         <div class="admin-stat"><span>Published Games</span><strong>${games.filter((g) => g.published).length}</strong></div>
-        <div class="admin-stat"><span>Database</span><strong>Live</strong></div>
+        <div class="admin-stat"><span>Messages</span><strong>${messages.length}</strong></div>
       </div>
     </div>
   `;

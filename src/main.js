@@ -6,8 +6,11 @@ import {
   fetchAllProjectsForAdmin,
   fetchPublishedGames,
   fetchAllGamesForAdmin,
+  fetchContactMessagesForAdmin,
+  submitContactMessage,
   uploadPortfolioMedia,
 } from './services/portfolio.js';
+import { openLevelCompleteGame } from './components/LevelComplete3D.js';
 import { supabase } from './services/supabase.js';
 import {
   renderHomePage,
@@ -32,6 +35,7 @@ let publicProjects = PROJECTS;
 let publicGames = GAMES;
 let adminProjects = PROJECTS;
 let adminGames = GAMES;
+let adminMessages = [];
 
 let adminState = {
   activeTab: 'overview',
@@ -96,9 +100,14 @@ async function refreshPublicData() {
 }
 
 async function refreshAdminData() {
-  const [allProj, allGames] = await Promise.all([fetchAllProjectsForAdmin(), fetchAllGamesForAdmin()]);
+  const [allProj, allGames, allMsgs] = await Promise.all([
+    fetchAllProjectsForAdmin(),
+    fetchAllGamesForAdmin(),
+    fetchContactMessagesForAdmin(),
+  ]);
   adminProjects = allProj;
   adminGames = allGames;
+  adminMessages = allMsgs;
   await refreshPublicData();
 }
 
@@ -127,13 +136,28 @@ function bindPageEvents(route) {
 
   const contactForm = document.getElementById('contact-form');
   if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
+    contactForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const status = document.getElementById('contact-status');
-      if (status) {
-        status.textContent = 'Thank you — message received!';
+      const submitBtn = contactForm.querySelector('button[type="submit"]');
+      const fd = new FormData(contactForm);
+      const name = String(fd.get('name') || '').trim();
+      const email = String(fd.get('email') || '').trim();
+      const message = String(fd.get('message') || '').trim();
+
+      if (submitBtn) submitBtn.disabled = true;
+      if (status) status.textContent = 'Sending message...';
+
+      try {
+        await submitContactMessage({ name, email, message });
+        if (status) status.textContent = 'Message sent! Launching celebration...';
+        contactForm.reset();
+        openLevelCompleteGame({ senderName: name });
+      } catch (err) {
+        if (status) status.textContent = err.message || 'Could not send message. Please try again.';
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
-      contactForm.reset();
     });
   }
 
@@ -338,6 +362,16 @@ function bindAdminEvents() {
     });
   });
 
+  document.querySelectorAll('[data-delete-message]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (!confirm('Delete this contact message?')) return;
+      const { error } = await supabase.from('contact_messages').delete().eq('id', btn.dataset.deleteMessage);
+      setToast(error ? error.message : 'Message deleted.');
+      await refreshAdminData();
+      renderRoute('/admin');
+    });
+  });
+
   const gameForm = document.getElementById('admin-game-form');
   if (gameForm && supabase) {
     gameForm.addEventListener('submit', async (e) => {
@@ -413,6 +447,7 @@ async function renderRoute(route) {
       session,
       projects: adminProjects,
       games: adminGames,
+      messages: adminMessages,
       ...adminState,
     });
   } else {
