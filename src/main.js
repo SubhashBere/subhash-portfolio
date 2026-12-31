@@ -34,7 +34,13 @@ import {
 } from './pages/Pages.js';
 import { renderAdminPage, getAdminSession } from './admin/AdminApp.js';
 import { openLevelCompleteGame } from './components/LevelComplete3D.js';
-import { mountHeroWaterOverlay } from './components/HeroWaterOverlay.js';
+import { mountWeb3HeroScene } from './components/Web3HeroScene.js';
+import {
+  runCalibrationPreloader,
+  bindMagneticButtons,
+  bindSpotlightCards,
+  initCommandPalette,
+} from './components/Web3Chrome.js';
 
 const appRoot = document.getElementById('app');
 const topNav = document.getElementById('top-nav');
@@ -165,21 +171,12 @@ function setToast(msg) {
 
 function bindPageEvents(route) {
   if (route === '/') {
-    const stage = document.querySelector('.home-stage');
-    if (stage) disposeHero3D = mountHeroWaterOverlay(stage);
-
-    document.querySelectorAll('.glass-project-card').forEach((card) => {
-      card.addEventListener('pointermove', (e) => {
-        const r = card.getBoundingClientRect();
-        const px = (e.clientX - r.left) / r.width;
-        const py = (e.clientY - r.top) / r.height;
-        card.style.transform = `perspective(900px) rotateX(${((0.5 - py) * 7).toFixed(2)}deg) rotateY(${((px - 0.5) * 9).toFixed(2)}deg) translateY(-6px)`;
-        card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
-        card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
-      });
-      card.addEventListener('pointerleave', () => { card.style.transform = ''; });
-    });
+    const hero = document.getElementById('w3-hero');
+    if (hero) disposeHero3D = mountWeb3HeroScene(hero);
   }
+
+  bindMagneticButtons(appRoot);
+  bindSpotlightCards(appRoot);
 
   document.querySelectorAll('[data-launch-game]').forEach((btn) => {
     btn.addEventListener('click', () => openGameModal(btn.dataset.launchGame));
@@ -545,6 +542,7 @@ function bindAdminEvents() {
 
 async function renderRoute(route) {
   if (disposeHero3D) { disposeHero3D(); disposeHero3D = null; }
+  document.body.dataset.mode = route.startsWith('/admin') ? 'admin' : 'public';
   window.scrollTo(0, 0);
   setActiveNav(route);
 
@@ -602,6 +600,22 @@ async function renderRoute(route) {
   appRoot.innerHTML = html;
   bindPageEvents(route);
 }
+
+runCalibrationPreloader();
+initCommandPalette({
+  getItems: () => [
+    { label: 'Home // XR Portal', href: '#/', group: 'Route' },
+    { label: 'Work // Archive', href: '#/work', group: 'Route' },
+    { label: 'Playstation // Lab', href: '#/arcade', group: 'Route' },
+    { label: 'About // Dossier', href: '#/about', group: 'Route' },
+    { label: 'Expertise // Matrix', href: '#/expertise', group: 'Route' },
+    { label: 'Contact // Transmit', href: '#/contact', group: 'Route' },
+    { label: 'Admin Studio CMS', href: '#/admin', group: 'Private' },
+    { label: 'Download Resume (PDF)', href: siteSettings.resume_url || './files/subhash-bere-resume.pdf', group: 'File', external: true },
+    ...publicProjects.map((p) => ({ label: p.title, href: `#/work/${p.slug || p.id}`, group: 'Project' })),
+    ...publicGames.map((g) => ({ label: g.title, href: `#/play/${g.slug || g.id}`, group: 'Game' })),
+  ],
+});
 
 const router = new Router(renderRoute);
 refreshPublicData().finally(() => router.start());
