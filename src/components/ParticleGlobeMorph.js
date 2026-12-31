@@ -129,11 +129,14 @@ export function mountParticleGlobeMorph(container, { imageUrl = './images/subhas
 
   function renderCleanCutout(img) {
     if (!cleanPhotoCanvas) return;
-    const targetW = 640;
+    // Use full native resolution (capped at 1200px wide for fast processing & razor-sharp HiDPI rendering)
+    const targetW = Math.min(1200, img.naturalWidth || 960);
     const targetH = Math.round((img.naturalHeight / Math.max(1, img.naturalWidth)) * targetW);
     cleanPhotoCanvas.width = targetW;
     cleanPhotoCanvas.height = targetH;
     const ctx = cleanPhotoCanvas.getContext('2d', { willReadFrequently: true });
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, 0, 0, targetW, targetH);
 
     // Flood-fill-style soft chroma/luminance removal of the outer white studio backdrop
@@ -347,24 +350,24 @@ export function mountParticleGlobeMorph(container, { imageUrl = './images/subhas
     globeGroup.scale.setScalar(1.0 + morphCurrent * 0.22);
     outerRing.rotation.z = t * 0.2;
     innerRing.rotation.x = -t * 0.16;
-    // Smoothly dissolve wireframe lines & dots as the crisp HD portrait locks in!
-    const cleanT = Math.max(0, Math.min(1, (morphCurrent - 0.62) / 0.34));
+    // Smoothly dissolve wireframe lines & ALL dot noise as razor-sharp HD portrait locks in
+    const cleanT = Math.max(0, Math.min(1, (morphCurrent - 0.52) / 0.28));
     const smoothClean = cleanT * cleanT * (3 - 2 * cleanT);
 
-    wireSphere.material.opacity = 0.065 * Math.max(0, 1 - morphCurrent * 1.45);
-    ringMatIce.opacity = 0.24 * (1 - smoothClean * 0.65);
-    ringMatGold.opacity = 0.34 * (1 - smoothClean * 0.55);
+    wireSphere.material.opacity = 0.065 * Math.max(0, 1 - morphCurrent * 1.65);
+    ringMatIce.opacity = 0.22 * (1 - smoothClean * 0.72);
+    ringMatGold.opacity = 0.32 * (1 - smoothClean * 0.58);
 
     if (cleanPhotoCanvas) {
       cleanPhotoCanvas.style.opacity = String(smoothClean);
-      cleanPhotoCanvas.style.transform = `translate(-50%, -50%) scale(${(0.96 + smoothClean * 0.04).toFixed(3)})`;
+      cleanPhotoCanvas.style.transform = 'translate(-50%, -50%)';
     }
 
     if (points && pointsMat) {
       points.rotation.y = spinWeight * Math.sin(t * 0.45) * 0.65;
       pointsMat.uniforms.uMorph.value = morphCurrent;
       pointsMat.uniforms.uTime.value = t;
-      pointsMat.uniforms.uOpacity.value = 1 - smoothClean * 0.92;
+      pointsMat.uniforms.uOpacity.value = Math.max(0, 1 - smoothClean * 1.05);
     }
 
     renderer.render(scene, camera);

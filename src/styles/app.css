@@ -1829,15 +1829,15 @@ body[data-mode='admin'] {
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(-50%, -50%) scale(0.96);
+  transform: translate(-50%, -50%);
   height: min(68vh, 520px);
   width: auto;
   max-width: 82vw;
   z-index: 3;
   opacity: 0;
   pointer-events: none;
-  filter: contrast(1.06) brightness(0.98) drop-shadow(0 24px 55px rgba(0, 0, 0, 0.72));
-  will-change: opacity, transform;
+  image-rendering: -webkit-optimize-contrast;
+  will-change: opacity;
 }
 
 .id-morph-label-top {
