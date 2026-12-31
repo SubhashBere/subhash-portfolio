@@ -37,7 +37,7 @@ body {
   background: var(--void);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Subtle procedural film grain overlay for Web3 tactile depth */
@@ -1613,18 +1613,25 @@ body[data-mode='admin'] {
   }
 }
 
-/* ===== ADVANCED 3D SPATIAL PORTRAIT REVEAL ===== */
-.id-stage {
+/* ===== STICKY SCROLL TRACK FOR PARTICLE GLOBE -> PORTRAIT MORPH ===== */
+.id-scroll-track {
   position: relative;
+  height: 260vh;
+  background: var(--void);
+  border-bottom: 1px solid var(--line);
+}
+
+.id-stage {
+  position: sticky;
+  top: 0;
   height: 100svh;
-  min-height: 660px;
+  min-height: 620px;
   background: var(--void);
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   perspective: 1400px;
-  border-bottom: 1px solid var(--line);
 }
 
 .id-rig {
