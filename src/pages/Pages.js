@@ -82,6 +82,8 @@ export function renderHomePage(projects = PROJECTS, games = GAMES, settings = DE
           <span>3D GLOBE &rarr; LIVE PARTICLE MORPH &middot; MOVE CURSOR TO INTERACT</span>
         </div>
 
+        <canvas class="id-clean-photo" aria-label="Subhash Bere — XR Software Engineer"></canvas>
+
         <div class="id-hud-chip" aria-hidden="true">ID // PARTICLE RECONSTRUCTION · 10K+ NODES</div>
 
         <div class="id-callout id-callout--tl">
