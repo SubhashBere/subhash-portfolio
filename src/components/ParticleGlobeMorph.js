@@ -129,8 +129,8 @@ export function mountParticleGlobeMorph(container, { imageUrl = './images/subhas
 
   function renderCleanCutout(img) {
     if (!cleanPhotoCanvas) return;
-    // Use full native resolution (capped at 1200px wide for fast processing & razor-sharp HiDPI rendering)
-    const targetW = Math.min(1200, img.naturalWidth || 960);
+    // Fast, crisp HiDPI resolution without stalling the main thread
+    const targetW = Math.min(760, img.naturalWidth || 720);
     const targetH = Math.round((img.naturalHeight / Math.max(1, img.naturalWidth)) * targetW);
     cleanPhotoCanvas.width = targetW;
     cleanPhotoCanvas.height = targetH;
@@ -139,70 +139,60 @@ export function mountParticleGlobeMorph(container, { imageUrl = './images/subhas
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, 0, 0, targetW, targetH);
 
-    // Flood-fill-style soft chroma/luminance removal of the outer white studio backdrop
-    // while keeping bright shirt/collar highlights inside the silhouette clean!
+    // Fast typed-array flood-fill removing outer white studio backdrop cleanly
     const imgData = ctx.getImageData(0, 0, targetW, targetH);
     const d = imgData.data;
-    const visited = new Uint8Array(targetW * targetH);
-    const stack = [];
+    const totalPx = targetW * targetH;
+    const visited = new Uint8Array(totalPx);
+    const queue = new Int32Array(totalPx);
+    let head = 0;
+    let tail = 0;
 
     const isBg = (i) => {
       const r = d[i];
       const g = d[i + 1];
       const b = d[i + 2];
-      const max = Math.max(r, g, b);
-      const min = Math.min(r, g, b);
-      return r > 224 && g > 224 && b > 224 && max - min < 22;
+      const max = r > g ? (r > b ? r : b) : (g > b ? g : b);
+      const min = r < g ? (r < b ? r : b) : (g < b ? g : b);
+      return r > 222 && g > 222 && b > 222 && max - min < 24;
+    };
+
+    const enqueue = (p) => {
+      if (!visited[p]) {
+        visited[p] = 1;
+        queue[tail++] = p;
+      }
     };
 
     for (let x = 0; x < targetW; x++) {
-      stack.push(x, (targetH - 1) * targetW + x);
+      enqueue(x);
+      enqueue((targetH - 1) * targetW + x);
     }
     for (let y = 0; y < targetH; y++) {
-      stack.push(y * targetW, y * targetW + targetW - 1);
+      enqueue(y * targetW);
+      enqueue(y * targetW + targetW - 1);
     }
 
-    while (stack.length) {
-      const p = stack.pop();
-      if (visited[p]) continue;
-      visited[p] = 1;
+    while (head < tail) {
+      const p = queue[head++];
       const i = p * 4;
       if (!isBg(i)) continue;
       d[i + 3] = 0;
 
       const x = p % targetW;
-      const y = (p - x) / targetW;
-      if (x > 0 && !visited[p - 1]) stack.push(p - 1);
-      if (x < targetW - 1 && !visited[p + 1]) stack.push(p + 1);
-      if (y > 0 && !visited[p - targetW]) stack.push(p - targetW);
-      if (y < targetH - 1 && !visited[p + targetW]) stack.push(p + targetW);
+      if (x > 0) enqueue(p - 1);
+      if (x < targetW - 1) enqueue(p + 1);
+      if (p >= targetW) enqueue(p - targetW);
+      if (p + targetW < totalPx) enqueue(p + targetW);
     }
 
-    // Soft 1px feather around transparent boundary pixels for zero jagged edges
-    for (let y = 1; y < targetH - 1; y++) {
-      for (let x = 1; x < targetW - 1; x++) {
-        const p = y * targetW + x;
-        const i = p * 4;
-        if (d[i + 3] === 0) continue;
-        const hasTransparentNeighbor =
-          d[(p - 1) * 4 + 3] === 0 ||
-          d[(p + 1) * 4 + 3] === 0 ||
-          d[(p - targetW) * 4 + 3] === 0 ||
-          d[(p + targetW) * 4 + 3] === 0;
-        if (hasTransparentNeighbor) {
-          const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-          if (lum > 185) d[i + 3] = 75;
-          else d[i + 3] = 185;
-        }
-      }
-    }
-
-    // Smooth bottom vignette fade so torso blends seamlessly into the dark Void stage
-    const fadeStart = targetH * 0.82;
-    for (let y = Math.floor(fadeStart); y < targetH; y++) {
+    // Soft bottom fade into Void background
+    const fadeStart = Math.floor(targetH * 0.82);
+    for (let y = fadeStart; y < targetH; y++) {
       const aMul = Math.max(0, 1 - (y - fadeStart) / (targetH - fadeStart));
+      const rowOffset = y * targetW;
       for (let x = 0; x < targetW; x++) {
-        const i = (y * targetW + x) * 4;
+        const i = (rowOffset + x) * 4;
         d[i + 3] = Math.round(d[i + 3] * aMul);
       }
     }
@@ -336,9 +326,19 @@ export function mountParticleGlobeMorph(container, { imageUrl = './images/subhas
   let rafId = null;
   let disposed = false;
 
+  let isVisible = true;
+  const io = new IntersectionObserver(
+    ([entry]) => {
+      isVisible = Boolean(entry?.isIntersecting);
+    },
+    { rootMargin: '200px' }
+  );
+  io.observe(container);
+
   function tick() {
     if (disposed) return;
     rafId = requestAnimationFrame(tick);
+    if (!isVisible) return;
 
     const delta = Math.min(clock.getDelta(), 0.05);
     const t = clock.elapsedTime;
@@ -352,13 +352,13 @@ export function mountParticleGlobeMorph(container, { imageUrl = './images/subhas
     globeGroup.scale.setScalar(1.0 + morphCurrent * 0.22);
     outerRing.rotation.z = t * 0.2;
     innerRing.rotation.x = -t * 0.16;
-    // Smoothly dissolve wireframe lines & ALL dot noise as razor-sharp HD portrait locks in
-    const cleanT = Math.max(0, Math.min(1, (morphCurrent - 0.52) / 0.28));
+    // Smoothly overlap particles -> sharp cutout so screen NEVER goes black during scroll!
+    const cleanT = Math.max(0, Math.min(1, (morphCurrent - 0.56) / 0.3));
     const smoothClean = cleanT * cleanT * (3 - 2 * cleanT);
 
-    wireSphere.material.opacity = 0.065 * Math.max(0, 1 - morphCurrent * 1.65);
-    ringMatIce.opacity = 0.22 * (1 - smoothClean * 0.72);
-    ringMatGold.opacity = 0.32 * (1 - smoothClean * 0.58);
+    wireSphere.material.opacity = 0.08 * Math.max(0, 1 - morphCurrent * 1.45);
+    ringMatIce.opacity = 0.26 * (1 - smoothClean * 0.68);
+    ringMatGold.opacity = 0.36 * (1 - smoothClean * 0.55);
 
     if (cleanPhotoCanvas) {
       cleanPhotoCanvas.style.opacity = String(smoothClean);
@@ -369,7 +369,8 @@ export function mountParticleGlobeMorph(container, { imageUrl = './images/subhas
       points.rotation.y = spinWeight * Math.sin(t * 0.45) * 0.65;
       pointsMat.uniforms.uMorph.value = morphCurrent;
       pointsMat.uniforms.uTime.value = t;
-      pointsMat.uniforms.uOpacity.value = Math.max(0, 1 - smoothClean * 1.05);
+      // Keep particles bright until crisp cutout has faded in over them
+      pointsMat.uniforms.uOpacity.value = Math.max(0, 1 - smoothClean * 1.0);
     }
 
     renderer.render(scene, camera);
@@ -383,6 +384,7 @@ export function mountParticleGlobeMorph(container, { imageUrl = './images/subhas
     },
     dispose() {
       disposed = true;
+      io.disconnect();
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
       container.removeEventListener('pointermove', onPointerMove);

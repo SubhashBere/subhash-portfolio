@@ -122,6 +122,7 @@ const GLASS_PARTICLE_VERT = /* glsl */ `
   attribute vec3 aColor;
   attribute float aSize;
   attribute float aPhase;
+  attribute float aInteractive;
 
   uniform float uTime;
   uniform vec2 uPointer;
@@ -133,25 +134,27 @@ const GLASS_PARTICLE_VERT = /* glsl */ `
     vec3 pos = position;
 
     // Gentle living hover breathing wave
-    float breathe = sin(uTime * 1.45 + aPhase * 6.28318) * 0.045;
+    float breathe = sin(uTime * 1.45 + aPhase * 6.28318) * (0.015 + aInteractive * 0.032);
     pos.y += breathe;
-    pos.z += cos(uTime * 1.1 + aPhase * 8.0) * 0.038;
+    pos.z += cos(uTime * 1.1 + aPhase * 8.0) * (0.012 + aInteractive * 0.026);
 
-    // Interactive cursor magnetic ripple
-    vec2 diff = pos.xy - uPointer;
-    float d = length(diff);
-    if (d < 1.3 && d > 0.001) {
-      float force = (1.0 - d / 1.3) * 0.32;
-      pos.xy += (diff / d) * force;
-      pos.z += force * 0.6;
+    // Only scatter interactive particles (Flying Hanuman / embers) — NEVER scatter sacred राम!
+    if (aInteractive > 0.5) {
+      vec2 diff = pos.xy - uPointer;
+      float d = length(diff);
+      if (d < 1.25 && d > 0.001) {
+        float force = (1.0 - d / 1.25) * 0.28;
+        pos.xy += (diff / d) * force;
+        pos.z += force * 0.5;
+      }
     }
 
     vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
     gl_Position = projectionMatrix * mvPos;
 
     float depthScale = 24.0 / max(1.0, -mvPos.z);
-    vShimmer = 0.72 + 0.28 * sin(uTime * 2.8 + aPhase * 19.0);
-    gl_PointSize = clamp(aSize * depthScale * vShimmer, 1.5, 9.0);
+    vShimmer = 0.82 + 0.18 * sin(uTime * 2.4 + aPhase * 15.0);
+    gl_PointSize = clamp(aSize * depthScale * vShimmer, 1.5, 9.5);
     vColor = aColor;
   }
 `;
@@ -228,40 +231,42 @@ function buildSacredParticleData() {
   const colors = [];
   const sizes = [];
   const phases = [];
+  const interactives = [];
 
-  const pushParticle = (x, y, z, r, g, b, size) => {
+  const pushParticle = (x, y, z, r, g, b, size, interactive = 1.0) => {
     positions.push(x, y, z);
     colors.push(r, g, b);
     sizes.push(size);
     phases.push(Math.random());
+    interactives.push(interactive);
   };
 
-  // --- 1. Sample sacred "राम" Devanagari calligraphy into luminous glass particles ---
+  // --- 1. Sample LARGE, NON-INTERACTIVE sacred "राम" calligraphy into luminous glass particles ---
   const textCanvas = document.createElement('canvas');
-  textCanvas.width = 480;
-  textCanvas.height = 200;
+  textCanvas.width = 520;
+  textCanvas.height = 220;
   const tCtx = textCanvas.getContext('2d');
   tCtx.fillStyle = '#000';
-  tCtx.fillRect(0, 0, 480, 200);
+  tCtx.fillRect(0, 0, 520, 220);
   tCtx.fillStyle = '#fff';
   tCtx.textAlign = 'center';
   tCtx.textBaseline = 'middle';
-  tCtx.font = '700 148px "Noto Sans Devanagari", "Nirmala UI", "Mangal", serif';
-  tCtx.fillText('राम', 240, 108);
+  tCtx.font = '700 172px "Noto Sans Devanagari", "Nirmala UI", "Mangal", serif';
+  tCtx.fillText('राम', 260, 118);
 
-  const tData = tCtx.getImageData(0, 0, 480, 200).data;
-  for (let y = 0; y < 200; y += 3) {
-    for (let x = 0; x < 480; x += 3) {
-      const idx = (y * 480 + x) * 4;
-      if (tData[idx] > 105) {
-        const px = 5.65 + (x / 480 - 0.5) * 4.35;
-        const py = 1.48 + (0.5 - y / 200) * 1.82;
-        const pz = -2.1 + (Math.random() - 0.5) * 0.2;
-        const t = x / 480;
+  const tData = tCtx.getImageData(0, 0, 520, 220).data;
+  for (let y = 0; y < 220; y += 3) {
+    for (let x = 0; x < 520; x += 3) {
+      const idx = (y * 520 + x) * 4;
+      if (tData[idx] > 100) {
+        const px = 5.55 + (x / 520 - 0.5) * 5.6;
+        const py = 1.62 + (0.5 - y / 220) * 2.38;
+        const pz = -2.0 + (Math.random() - 0.5) * 0.14;
+        const t = x / 520;
         const r = 1.0;
-        const g = 0.68 + t * 0.26;
-        const b = 0.26 + t * 0.34;
-        pushParticle(px, py, pz, r, g, b, 2.7 + Math.random() * 1.3);
+        const g = 0.7 + t * 0.24;
+        const b = 0.28 + t * 0.34;
+        pushParticle(px, py, pz, r, g, b, 2.9 + Math.random() * 1.1, 0.0);
       }
     }
   }
@@ -398,7 +403,7 @@ function buildSacredParticleData() {
     }
   }
 
-  return { positions, colors, sizes, phases };
+  return { positions, colors, sizes, phases, interactives };
 }
 
 /**
@@ -476,6 +481,7 @@ export function mountWeb3HeroScene(container) {
   particleGeo.setAttribute('aColor', new THREE.Float32BufferAttribute(data.colors, 3));
   particleGeo.setAttribute('aSize', new THREE.Float32BufferAttribute(data.sizes, 1));
   particleGeo.setAttribute('aPhase', new THREE.Float32BufferAttribute(data.phases, 1));
+  particleGeo.setAttribute('aInteractive', new THREE.Float32BufferAttribute(data.interactives, 1));
 
   const pointerWorld = new THREE.Vector2(99, 99);
   const smoothPointerWorld = new THREE.Vector2(99, 99);
@@ -587,9 +593,19 @@ export function mountWeb3HeroScene(container) {
   }
   document.addEventListener('visibilitychange', onVisibility);
 
+  let isHeroVisible = true;
+  const heroIo = new IntersectionObserver(
+    ([entry]) => {
+      isHeroVisible = Boolean(entry?.isIntersecting);
+    },
+    { rootMargin: '120px' }
+  );
+  heroIo.observe(container);
+
   function tick() {
     if (disposed) return;
     rafId = requestAnimationFrame(tick);
+    if (!isHeroVisible) return;
 
     const delta = Math.min(clock.getDelta(), 0.05);
     const t = clock.elapsedTime;
@@ -637,6 +653,7 @@ export function mountWeb3HeroScene(container) {
 
   return () => {
     disposed = true;
+    heroIo.disconnect();
     if (rafId) cancelAnimationFrame(rafId);
     window.removeEventListener('resize', resize);
     window.removeEventListener('pointermove', onPointerMove);
