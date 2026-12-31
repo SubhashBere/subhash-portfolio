@@ -87,7 +87,7 @@ const WATER_FRAG = /* glsl */ `
     float fresnel = 0.04 + 0.96 * pow(1.0 - NoV, 4.2);
 
     // Warm sacred saffron-gold & cool twilight reflection beneath the flying Hanuman Ji & राम emblem
-    float distCenter = length(vWorldPos.xz - vec2(4.95, -2.3));
+    float distCenter = length(vWorldPos.xz - vec2(5.65, -2.2));
     float auraGlow = exp(-distCenter * 0.125);
 
     vec3 baseWater = vec3(0.018, 0.022, 0.036);
@@ -238,30 +238,30 @@ function buildSacredParticleData() {
 
   // --- 1. Sample sacred "राम" Devanagari calligraphy into luminous glass particles ---
   const textCanvas = document.createElement('canvas');
-  textCanvas.width = 420;
-  textCanvas.height = 170;
+  textCanvas.width = 480;
+  textCanvas.height = 200;
   const tCtx = textCanvas.getContext('2d');
   tCtx.fillStyle = '#000';
-  tCtx.fillRect(0, 0, 420, 170);
+  tCtx.fillRect(0, 0, 480, 200);
   tCtx.fillStyle = '#fff';
   tCtx.textAlign = 'center';
   tCtx.textBaseline = 'middle';
-  tCtx.font = '700 128px "Noto Sans Devanagari", "Nirmala UI", "Mangal", serif';
-  tCtx.fillText('राम', 210, 92);
+  tCtx.font = '700 148px "Noto Sans Devanagari", "Nirmala UI", "Mangal", serif';
+  tCtx.fillText('राम', 240, 108);
 
-  const tData = tCtx.getImageData(0, 0, 420, 170).data;
-  for (let y = 0; y < 170; y += 3) {
-    for (let x = 0; x < 420; x += 3) {
-      const idx = (y * 420 + x) * 4;
-      if (tData[idx] > 110) {
-        const px = 4.95 + (x / 420 - 0.5) * 3.1;
-        const py = 1.4 + (0.5 - y / 170) * 1.3;
-        const pz = -2.2 + (Math.random() - 0.5) * 0.2;
-        const t = x / 420;
+  const tData = tCtx.getImageData(0, 0, 480, 200).data;
+  for (let y = 0; y < 200; y += 3) {
+    for (let x = 0; x < 480; x += 3) {
+      const idx = (y * 480 + x) * 4;
+      if (tData[idx] > 105) {
+        const px = 5.65 + (x / 480 - 0.5) * 4.35;
+        const py = 1.48 + (0.5 - y / 200) * 1.82;
+        const pz = -2.1 + (Math.random() - 0.5) * 0.2;
+        const t = x / 480;
         const r = 1.0;
-        const g = 0.66 + t * 0.26;
+        const g = 0.68 + t * 0.26;
         const b = 0.26 + t * 0.34;
-        pushParticle(px, py, pz, r, g, b, 2.5 + Math.random() * 1.3);
+        pushParticle(px, py, pz, r, g, b, 2.7 + Math.random() * 1.3);
       }
     }
   }

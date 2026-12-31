@@ -88,7 +88,11 @@ export function initHomeScrollChoreography() {
     });
   }, stage);
 
+  // Recalculate trigger offsets after hero WebGL canvas finishes painting
+  const refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 120);
+
   return () => {
+    clearTimeout(refreshTimer);
     morph.dispose();
     ctx.revert();
     gsap.ticker.remove(rafCallback);

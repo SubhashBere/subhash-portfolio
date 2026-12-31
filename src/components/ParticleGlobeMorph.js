@@ -302,8 +302,10 @@ export function mountParticleGlobeMorph(container, { imageUrl = './images/subhas
   }
 
   const img = new Image();
-  img.crossOrigin = 'anonymous';
   img.onload = () => buildParticlesFromImage(img);
+  img.onerror = () => {
+    console.warn('ParticleGlobeMorph: failed to load portrait image', imageUrl);
+  };
   img.src = imageUrl;
 
   function onPointerMove(e) {
