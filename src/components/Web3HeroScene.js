@@ -86,28 +86,23 @@ const WATER_FRAG = /* glsl */ `
     float NoV = clamp(dot(N, V), 0.0, 1.0);
     float fresnel = 0.04 + 0.96 * pow(1.0 - NoV, 4.2);
 
-    // Warm sacred saffron-gold & cool twilight reflection beneath the flying Hanuman Ji & राम emblem
-    float distCenter = length(vWorldPos.xz - vec2(3.1, -2.5));
-    float auraGlow = exp(-distCenter * 0.125);
+    float distCenter = length(vWorldPos.xz - vec2(4.2, -2.2));
+    float auraGlow = exp(-distCenter * 0.13);
 
     vec3 baseWater = vec3(0.018, 0.022, 0.036);
     vec3 saffron = vec3(1.0, 0.62, 0.22);
     vec3 gold = vec3(0.95, 0.78, 0.44);
     vec3 ice = vec3(0.55, 0.88, 1.0);
 
-    vec3 col = mix(baseWater, vec3(0.11, 0.075, 0.05), auraGlow * 0.78);
+    vec3 col = mix(baseWater, vec3(0.11, 0.075, 0.045), auraGlow * 0.76);
     col += mix(saffron, gold, fresnel) * auraGlow * 0.24 * (0.45 + fresnel);
 
-    vec3 H1 = normalize(V + normalize(vec3(0.35, 0.34, -0.87)));
-    vec3 H2 = normalize(V + normalize(vec3(-0.62, 0.26, -0.74)));
+    vec3 H1 = normalize(V + normalize(vec3(0.45, 0.34, -0.82)));
     float specSun = pow(max(dot(N, H1), 0.0), 110.0);
     float specSoft = pow(max(dot(N, H1), 0.0), 16.0);
-    float specIce = pow(max(dot(N, H2), 0.0), 90.0);
-
-    col += gold * (specSun * 1.15 + specSoft * 0.16);
-    col += ice * specIce * 0.65;
-    col += mix(saffron, vec3(1.0), 0.35) * vCrest * 0.08 * fresnel;
+    col += gold * (specSun * 1.05 + specSoft * 0.16);
     col += mix(ice, gold, 0.45) * vRipple * 0.46;
+    col += mix(saffron, vec3(1.0), 0.35) * vCrest * 0.07 * fresnel;
 
     float fogDist = length(uCameraPos - vWorldPos);
     float fog = 1.0 - exp(-pow(fogDist * 0.027, 2.0));
@@ -117,62 +112,6 @@ const WATER_FRAG = /* glsl */ `
   }
 `;
 
-// Glass Particle Vertex & Fragment Shaders
-const GLASS_PARTICLE_VERT = /* glsl */ `
-  attribute vec3 aColor;
-  attribute float aSize;
-  attribute float aPhase;
-
-  uniform float uTime;
-  uniform vec2 uPointer;
-
-  varying vec3 vColor;
-  varying float vShimmer;
-
-  void main() {
-    vec3 pos = position;
-
-    // Gentle living hover breathing wave
-    float breathe = sin(uTime * 1.45 + aPhase * 6.28318) * 0.045;
-    pos.y += breathe;
-    pos.z += cos(uTime * 1.1 + aPhase * 8.0) * 0.038;
-
-    // Interactive cursor magnetic ripple
-    vec2 diff = pos.xy - uPointer;
-    float d = length(diff);
-    if (d < 1.3 && d > 0.001) {
-      float force = (1.0 - d / 1.3) * 0.32;
-      pos.xy += (diff / d) * force;
-      pos.z += force * 0.6;
-    }
-
-    vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
-    gl_Position = projectionMatrix * mvPos;
-
-    float depthScale = 24.0 / max(1.0, -mvPos.z);
-    vShimmer = 0.72 + 0.28 * sin(uTime * 2.8 + aPhase * 19.0);
-    gl_PointSize = clamp(aSize * depthScale * vShimmer, 1.5, 9.0);
-    vColor = aColor;
-  }
-`;
-
-const GLASS_PARTICLE_FRAG = /* glsl */ `
-  varying vec3 vColor;
-  varying float vShimmer;
-
-  void main() {
-    vec2 uv = gl_PointCoord - vec2(0.5);
-    float r = length(uv);
-    if (r > 0.5) discard;
-    // Crisp refractive glass spark core + luminous soft halo
-    float core = smoothstep(0.24, 0.0, r);
-    float halo = smoothstep(0.5, 0.06, r) * 0.62;
-    vec3 col = mix(vColor, vec3(1.0, 0.98, 0.92), core * 0.65);
-    gl_FragColor = vec4(col, (core + halo) * vShimmer * 0.92);
-  }
-`;
-
-// Post-processing Scroll-Velocity Radial Motion Blur + Subtle Film Grade
 const MOTION_BLUR_SHADER = {
   uniforms: {
     tDiffuse: { value: null },
@@ -193,7 +132,6 @@ const MOTION_BLUR_SHADER = {
     void main() {
       vec2 dir = vUv - 0.5;
       vec3 col = texture2D(tDiffuse, vUv).rgb;
-
       if (uBlur > 0.0004) {
         vec3 acc = col;
         for (int i = 1; i <= 5; i++) {
@@ -202,213 +140,140 @@ const MOTION_BLUR_SHADER = {
         }
         col = acc / 6.0;
       }
-
-      // Soft warm-obsidian cinema grade (strictly clamped to avoid clipping artifacts)
       col = clamp(max(col, vec3(0.0)), 0.0, 1.0);
-      float luma = dot(col, vec3(0.299, 0.587, 0.114));
-      col *= mix(vec3(0.95, 0.97, 1.02), vec3(1.04, 0.99, 0.93), smoothstep(0.15, 0.85, luma));
-
-      // Gentle vignette focusing the viewer on the sacred sculpture & headline
       float dist = length(dir);
-      col *= smoothstep(1.08, 0.34, dist);
-
+      col *= smoothstep(1.12, 0.36, dist);
       gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
     }
   `,
 };
 
 /**
- * Generates artistic glass particles for:
- * 1. Glowing sacred Devanagari "राम" emblem
- * 2. Stylized soaring Hanuman Ji silhouette carrying the Sanjeevani mountain peak
- * 3. Luminous sweeping saffron/gold/ice ember trail behind the flight arc
+ * Generates a crisp, watermark-free sacred circular "राम · राम · राम" mandala ring texture.
  */
-function buildSacredParticleData() {
-  const positions = [];
-  const colors = [];
-  const sizes = [];
-  const phases = [];
+function createRamMandalaTexture() {
+  const size = 1024;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const c = size / 2;
 
-  const pushParticle = (x, y, z, r, g, b, size) => {
-    positions.push(x, y, z);
-    colors.push(r, g, b);
-    sizes.push(size);
-    phases.push(Math.random());
+  ctx.clearRect(0, 0, size, size);
+
+  // Subtle radial golden glow
+  const glow = ctx.createRadialGradient(c, c, size * 0.14, c, c, size * 0.48);
+  glow.addColorStop(0, 'rgba(255, 168, 64, 0.24)');
+  glow.addColorStop(0.55, 'rgba(212, 175, 106, 0.09)');
+  glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, size, size);
+
+  // Concentric fine golden rings
+  const ringRadii = [340, 392, 444];
+  ringRadii.forEach((r, idx) => {
+    ctx.beginPath();
+    ctx.arc(c, c, r, 0, Math.PI * 2);
+    ctx.strokeStyle = idx === 1 ? 'rgba(255, 204, 128, 0.55)' : 'rgba(212, 175, 106, 0.32)';
+    ctx.lineWidth = idx === 1 ? 2.2 : 1.2;
+    ctx.stroke();
+  });
+
+  // Circular repeating "राम" mantra around the ring
+  const mantraCount = 16;
+  ctx.font = '700 32px "Noto Sans Devanagari", "Nirmala UI", serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(255, 210, 130, 0.88)';
+  for (let i = 0; i < mantraCount; i++) {
+    const angle = (i / mantraCount) * Math.PI * 2;
+    ctx.save();
+    ctx.translate(c + Math.cos(angle) * 366, c + Math.sin(angle) * 366);
+    ctx.rotate(angle + Math.PI / 2);
+    ctx.fillText('राम', 0, 0);
+    ctx.restore();
+  }
+
+  // Outer smaller ring "राम"
+  ctx.font = '600 22px "Noto Sans Devanagari", "Nirmala UI", serif';
+  ctx.fillStyle = 'rgba(255, 176, 86, 0.62)';
+  for (let i = 0; i < 20; i++) {
+    const angle = (i / 20) * Math.PI * 2 + 0.1;
+    ctx.save();
+    ctx.translate(c + Math.cos(angle) * 418, c + Math.sin(angle) * 418);
+    ctx.rotate(angle + Math.PI / 2);
+    ctx.fillText('राम', 0, 0);
+    ctx.restore();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/**
+ * Removes the pure white background from the clean Hanuman Ji reference artwork
+ * so it floats seamlessly inside the dark obsidian 3D space!
+ */
+function createCleanHanumanTexture(onReady) {
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    const w = img.naturalWidth || 512;
+    const h = img.naturalHeight || 768;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, w, h);
+
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const d = imgData.data;
+
+    // Smoothly convert white/ivory backdrop to transparent alpha while preserving warm saffron/gold/skin
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i];
+      const g = d[i + 1];
+      const b = d[i + 2];
+      const min = Math.min(r, g, b);
+      const max = Math.max(r, g, b);
+      const sat = max - min;
+
+      // High-luminance, low-saturation pixels -> fade out smoothly
+      if (min > 232 && sat < 24) {
+        d[i + 3] = 0;
+      } else if (min > 205 && sat < 28) {
+        const fade = (232 - min) / 27;
+        d[i + 3] = Math.round(d[i + 3] * Math.max(0, Math.min(1, fade)));
+      }
+    }
+
+    // Soft bottom vignette fade so base blends into reflective water aura
+    const fadeStart = h * 0.88;
+    for (let y = Math.floor(fadeStart); y < h; y++) {
+      const aMul = Math.max(0, 1 - (y - fadeStart) / (h - fadeStart));
+      for (let x = 0; x < w; x++) {
+        const idx = (y * w + x) * 4;
+        d[idx + 3] = Math.round(d[idx + 3] * aMul);
+      }
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.needsUpdate = true;
+    onReady(tex, w / h);
   };
-
-  // --- 1. Sample sacred "राम" Devanagari calligraphy into luminous glass particles ---
-  const textCanvas = document.createElement('canvas');
-  textCanvas.width = 420;
-  textCanvas.height = 170;
-  const tCtx = textCanvas.getContext('2d');
-  tCtx.fillStyle = '#000';
-  tCtx.fillRect(0, 0, 420, 170);
-  tCtx.fillStyle = '#fff';
-  tCtx.textAlign = 'center';
-  tCtx.textBaseline = 'middle';
-  tCtx.font = '700 128px "Noto Sans Devanagari", "Nirmala UI", "Mangal", serif';
-  tCtx.fillText('राम', 210, 92);
-
-  const tData = tCtx.getImageData(0, 0, 420, 170).data;
-  for (let y = 0; y < 170; y += 3) {
-    for (let x = 0; x < 420; x += 3) {
-      const idx = (y * 420 + x) * 4;
-      if (tData[idx] > 120) {
-        const px = 3.1 + (x / 420 - 0.5) * 3.4;
-        const py = 1.65 + (0.5 - y / 170) * 1.45;
-        const pz = -2.1 + (Math.random() - 0.5) * 0.24;
-        const t = x / 420;
-        // Gradient: warm glowing saffron -> liquid gold -> soft crystal white
-        const r = 1.0;
-        const g = 0.62 + t * 0.28 + Math.random() * 0.08;
-        const b = 0.22 + t * 0.36;
-        pushParticle(px, py, pz, r, g, b, 2.3 + Math.random() * 1.4);
-      }
-    }
-  }
-
-  // --- 2. Sample stylized heroic Flying Hanuman Ji carrying Sanjeevani silhouette ---
-  const hCanvas = document.createElement('canvas');
-  hCanvas.width = 480;
-  hCanvas.height = 360;
-  const hCtx = hCanvas.getContext('2d');
-  hCtx.fillStyle = '#000';
-  hCtx.fillRect(0, 0, 480, 360);
-  hCtx.fillStyle = '#fff';
-  hCtx.strokeStyle = '#fff';
-
-  // Graceful ascending silhouette (artistic minimal ink-sculpture form)
-  // Flowing heroic body leaning diagonally upward-right
-  hCtx.beginPath();
-  hCtx.moveTo(155, 222); // back hip
-  hCtx.quadraticCurveTo(212, 162, 272, 128); // arched torso
-  hCtx.quadraticCurveTo(298, 114, 314, 134); // chest
-  hCtx.quadraticCurveTo(266, 178, 206, 232); // lower torso
-  hCtx.closePath();
-  hCtx.fill();
-
-  // Head & small pointed mukut (crown)
-  hCtx.beginPath();
-  hCtx.arc(286, 108, 22, 0, Math.PI * 2);
-  hCtx.fill();
-  hCtx.beginPath();
-  hCtx.moveTo(272, 92);
-  hCtx.lineTo(292, 62);
-  hCtx.lineTo(304, 94);
-  hCtx.closePath();
-  hCtx.fill();
-
-  // Raised right arm lifting glowing Sanjeevani mountain peak
-  hCtx.lineWidth = 18;
-  hCtx.lineCap = 'round';
-  hCtx.beginPath();
-  hCtx.moveTo(278, 130);
-  hCtx.quadraticCurveTo(318, 92, 358, 86);
-  hCtx.stroke();
-
-  // Sanjeevani mountain peak hovering above palm
-  hCtx.beginPath();
-  hCtx.moveTo(316, 76);
-  hCtx.lineTo(348, 34);
-  hCtx.lineTo(368, 52);
-  hCtx.lineTo(384, 30);
-  hCtx.lineTo(414, 76);
-  hCtx.closePath();
-  hCtx.fill();
-
-  // Extended left arm trailing gracefully with Gada silhouette
-  hCtx.lineWidth = 15;
-  hCtx.beginPath();
-  hCtx.moveTo(256, 146);
-  hCtx.quadraticCurveTo(216, 126, 178, 136);
-  hCtx.stroke();
-  hCtx.beginPath();
-  hCtx.moveTo(182, 134);
-  hCtx.lineTo(132, 106);
-  hCtx.stroke();
-  hCtx.beginPath();
-  hCtx.arc(124, 102, 13, 0, Math.PI * 2);
-  hCtx.fill();
-
-  // Soaring bent forward leg & trailing back leg
-  hCtx.lineWidth = 20;
-  hCtx.beginPath();
-  hCtx.moveTo(192, 224);
-  hCtx.quadraticCurveTo(148, 250, 96, 266);
-  hCtx.stroke();
-  hCtx.beginPath();
-  hCtx.moveTo(205, 226);
-  hCtx.quadraticCurveTo(222, 264, 186, 294);
-  hCtx.stroke();
-
-  // Iconic graceful sweeping tail curve
-  hCtx.lineWidth = 9;
-  hCtx.beginPath();
-  hCtx.moveTo(162, 224);
-  hCtx.bezierCurveTo(96, 230, 56, 180, 94, 134);
-  hCtx.bezierCurveTo(118, 104, 104, 76, 84, 68);
-  hCtx.stroke();
-
-  // Flowing Uttariya / cape arc
-  hCtx.lineWidth = 7;
-  hCtx.beginPath();
-  hCtx.moveTo(262, 140);
-  hCtx.bezierCurveTo(204, 178, 124, 176, 60, 226);
-  hCtx.stroke();
-
-  const hData = hCtx.getImageData(0, 0, 480, 360).data;
-  for (let y = 0; y < 360; y += 4) {
-    for (let x = 0; x < 480; x += 4) {
-      const idx = (y * 480 + x) * 4;
-      if (hData[idx] > 110) {
-        const px = 3.25 + (x / 480 - 0.5) * 5.2;
-        const py = 4.15 + (0.5 - y / 360) * 3.7;
-        const pz = -3.0 + (Math.random() - 0.5) * 0.42;
-
-        // Sanjeevani mountain peak glows subtle Ice-Cyan & Crystal; figure glows Saffron/Gold Glass!
-        const isMountain = y < 82 && x > 310;
-        if (isMountain) {
-          pushParticle(px, py, pz, 0.58 + Math.random() * 0.3, 0.92, 1.0, 2.0 + Math.random() * 1.4);
-        } else {
-          const warmMix = Math.random();
-          pushParticle(
-            px,
-            py,
-            pz,
-            0.96 + warmMix * 0.04,
-            0.66 + warmMix * 0.28,
-            0.24 + warmMix * 0.52,
-            1.7 + Math.random() * 1.35
-          );
-        }
-      }
-    }
-  }
-
-  // --- 3. Sweeping Luminous Flight Ember & Glass Stardust Trail ---
-  for (let i = 0; i < 420; i++) {
-    const u = Math.random();
-    const px = -1.8 + u * 8.2 + (Math.random() - 0.5) * 1.4;
-    const py = 0.8 + Math.pow(u, 0.82) * 5.0 + (Math.random() - 0.5) * 1.35;
-    const pz = -4.2 + (Math.random() - 0.5) * 3.2;
-    const isIce = i % 3 === 0;
-    if (isIce) {
-      pushParticle(px, py, pz, 0.52, 0.9, 1.0, 1.4 + Math.random() * 1.4);
-    } else {
-      pushParticle(px, py, pz, 1.0, 0.72 + Math.random() * 0.22, 0.32, 1.4 + Math.random() * 1.6);
-    }
-  }
-
-  return { positions, colors, sizes, phases };
+  img.src = './images/hanuman-sacred.jpg';
 }
 
 /**
  * Hero 3D World (Web3HeroScene.js)
- * Features:
- * - Glass-particle Flying Hanuman Ji carrying Sanjeevani peak
- * - Glowing sacred Devanagari "राम" emblem hovering above reflective water
+ * - Crystal-clear floating Hanuman Ji sacred artwork (right side — zero headline overlap!)
+ * - Rotating 3D circular "राम · राम · राम" mandala ring behind him
  * - Interactive dark reflective GLSL water shader with hover/click ripples
- * - Selective UnrealBloomPass + Scroll-Velocity Radial Motion Blur post-processing
+ * - Shimmering glass stardust embers + UnrealBloomPass + Scroll-Velocity Radial Motion Blur
  */
 export function mountWeb3HeroScene(container) {
   if (!container) return () => {};
@@ -433,7 +298,7 @@ export function mountWeb3HeroScene(container) {
 
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.05;
   const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   renderer.setPixelRatio(dpr);
 
@@ -442,18 +307,14 @@ export function mountWeb3HeroScene(container) {
   scene.fog = new THREE.FogExp2('#050608', 0.025);
 
   const camera = new THREE.PerspectiveCamera(44, 16 / 9, 0.1, 140);
-  const baseCam = new THREE.Vector3(-1.1, 2.55, 10.6);
-  const baseTarget = new THREE.Vector3(2.45, 2.45, -2.5);
+  const baseCam = new THREE.Vector3(-0.6, 2.35, 10.6);
+  const baseTarget = new THREE.Vector3(1.85, 2.25, -2.2);
   camera.position.copy(baseCam);
   camera.lookAt(baseTarget);
 
-  // Subtle atmospheric lights
-  scene.add(new THREE.HemisphereLight('#ffd59e', '#080b12', 0.65));
-  const auraLight = new THREE.PointLight('#ff9e3d', 28, 36, 1.4);
-  auraLight.position.set(3.2, 4.2, -2.6);
-  scene.add(auraLight);
+  scene.add(new THREE.HemisphereLight('#ffd59e', '#080b12', 0.7));
 
-  // 1. Dark Reflective Interactive GLSL Water Floor (optimized 84x84 mesh)
+  // 1. Dark Reflective Interactive GLSL Water Floor
   const ripples = Array.from({ length: MAX_RIPPLES }, () => new THREE.Vector4(0, 0, 10, 0));
   const waterGeo = new THREE.PlaneGeometry(110, 110, 84, 84);
   waterGeo.rotateX(-Math.PI / 2);
@@ -466,44 +327,77 @@ export function mountWeb3HeroScene(container) {
       uCameraPos: { value: camera.position.clone() },
     },
   });
-  const water = new THREE.Mesh(waterGeo, waterMat);
-  water.position.y = 0;
-  scene.add(water);
+  scene.add(new THREE.Mesh(waterGeo, waterMat));
 
-  // 2. Glass-Particle Flying Hanuman Ji & Sacred "राम" Sculpture
-  const data = buildSacredParticleData();
-  const particleGeo = new THREE.BufferGeometry();
-  particleGeo.setAttribute('position', new THREE.Float32BufferAttribute(data.positions, 3));
-  particleGeo.setAttribute('aColor', new THREE.Float32BufferAttribute(data.colors, 3));
-  particleGeo.setAttribute('aSize', new THREE.Float32BufferAttribute(data.sizes, 1));
-  particleGeo.setAttribute('aPhase', new THREE.Float32BufferAttribute(data.phases, 1));
+  // 2. Sacred Centerpiece Group (strictly on the RIGHT so left headline is 100% clear!)
+  const sacredGroup = new THREE.Group();
+  sacredGroup.position.set(4.15, 2.75, -2.2);
+  scene.add(sacredGroup);
 
-  const pointerWorld = new THREE.Vector2(99, 99);
-  const smoothPointerWorld = new THREE.Vector2(99, 99);
-
-  const particleMat = new THREE.ShaderMaterial({
-    vertexShader: GLASS_PARTICLE_VERT,
-    fragmentShader: GLASS_PARTICLE_FRAG,
+  // Rotating circular "राम · राम · राम" mandala ring behind Hanuman Ji
+  const mandalaTex = createRamMandalaTexture();
+  const mandalaMat = new THREE.MeshBasicMaterial({
+    map: mandalaTex,
     transparent: true,
+    opacity: 0.9,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
-    uniforms: {
-      uTime: { value: 0 },
-      uPointer: { value: smoothPointerWorld },
-    },
   });
-  const sculpture = new THREE.Points(particleGeo, particleMat);
-  scene.add(sculpture);
+  const mandalaMesh = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 6.4), mandalaMat);
+  mandalaMesh.position.z = -0.35;
+  sacredGroup.add(mandalaMesh);
 
-  // 3. Selective Bloom + Scroll-Velocity Radial Motion Blur Post-Processing
-  const w = container.clientWidth || window.innerWidth;
-  const h = container.clientHeight || window.innerHeight;
+  // Crisp background-removed Hanuman Ji artwork plane
+  let hanumanMesh = null;
+  createCleanHanumanTexture((tex, aspect) => {
+    const h = 5.4;
+    const w = h * aspect;
+    const mat = new THREE.MeshBasicMaterial({
+      map: tex,
+      transparent: true,
+      opacity: 0.98,
+      depthWrite: false,
+    });
+    hanumanMesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    hanumanMesh.position.set(0, -0.1, 0.15);
+    sacredGroup.add(hanumanMesh);
+  });
+
+  // 3. Delicate Shimmering Glass Ember Particles around Hanuman Ji
+  const pCount = 160;
+  const pPos = new Float32Array(pCount * 3);
+  const pMeta = [];
+  for (let i = 0; i < pCount; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const radius = 1.6 + Math.random() * 2.8;
+    const x = Math.cos(angle) * radius;
+    const y = (Math.random() - 0.5) * 5.2;
+    const z = (Math.random() - 0.5) * 2.0;
+    pPos[i * 3] = x;
+    pPos[i * 3 + 1] = y;
+    pPos[i * 3 + 2] = z;
+    pMeta.push({ x, y, z, spd: 0.25 + Math.random() * 0.4, phase: Math.random() * 6.28 });
+  }
+  const pGeo = new THREE.BufferGeometry();
+  pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+  const pMat = new THREE.PointsMaterial({
+    color: '#ffcf86',
+    size: 0.065,
+    transparent: true,
+    opacity: 0.72,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const embers = new THREE.Points(pGeo, pMat);
+  sacredGroup.add(embers);
+
+  // 4. Selective Bloom + Scroll-Velocity Radial Motion Blur
+  const rw0 = container.clientWidth || window.innerWidth;
+  const rh0 = container.clientHeight || window.innerHeight;
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-
-  const bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.36, 0.58, 0.72);
+  const bloomPass = new UnrealBloomPass(new THREE.Vector2(rw0, rh0), 0.24, 0.5, 0.8);
   composer.addPass(bloomPass);
-
   const blurPass = new ShaderPass(MOTION_BLUR_SHADER);
   composer.addPass(blurPass);
 
@@ -532,8 +426,6 @@ export function mountWeb3HeroScene(container) {
     const ny = -(e.clientY / window.innerHeight) * 2 + 1;
     ptrX = nx;
     ptrY = ny;
-    pointerWorld.set(nx * 5.2 + 2.1, ny * 3.8 + 2.7);
-
     raycaster.setFromCamera(new THREE.Vector2(nx, ny), camera);
     if (raycaster.ray.intersectPlane(groundPlane, hitPoint)) {
       if (Math.hypot(hitPoint.x - lastRipple.x, hitPoint.z - lastRipple.y) > 0.72) {
@@ -570,6 +462,9 @@ export function mountWeb3HeroScene(container) {
     bloomPass.resolution.set(rw, rh);
     camera.aspect = rw / rh;
     camera.updateProjectionMatrix();
+    // Responsive placement: center on narrow mobile, right-aligned on desktop
+    sacredGroup.position.x = rw < 900 ? 1.5 : 4.15;
+    sacredGroup.scale.setScalar(rw < 900 ? 0.72 : 1.0);
   }
 
   resize();
@@ -597,22 +492,18 @@ export function mountWeb3HeroScene(container) {
 
     smX += (ptrX - smX) * Math.min(1, delta * 3.5);
     smY += (ptrY - smY) * Math.min(1, delta * 3.5);
-    smoothPointerWorld.lerp(pointerWorld, Math.min(1, delta * 7.0));
 
-    // Decay scroll velocity for silky motion blur & subtle FOV warp
     scrollVelocity *= Math.pow(0.06, delta);
-    const targetFov = 44 + (reducedMotion ? 0 : scrollVelocity * 6.5);
+    const targetFov = 44 + (reducedMotion ? 0 : scrollVelocity * 6.0);
     camera.fov += (targetFov - camera.fov) * Math.min(1, delta * 8.0);
     camera.updateProjectionMatrix();
 
-    const driftX = reducedMotion ? 0 : Math.sin(t * 0.24) * 0.26;
-    const driftY = reducedMotion ? 0 : Math.cos(t * 0.19) * 0.12;
     camera.position.set(
-      baseCam.x + driftX + smX * 0.6,
-      baseCam.y + driftY + smY * 0.26 + scrollT * 0.65,
-      baseCam.z - scrollT * 3.4
+      baseCam.x + smX * 0.45,
+      baseCam.y + smY * 0.22 + scrollT * 0.55,
+      baseCam.z - scrollT * 3.2
     );
-    camera.lookAt(baseTarget.x + smX * 0.22, baseTarget.y + smY * 0.15, baseTarget.z);
+    camera.lookAt(baseTarget.x + smX * 0.18, baseTarget.y + smY * 0.14, baseTarget.z);
 
     for (let i = 0; i < MAX_RIPPLES; i++) {
       if (ripples[i].w > 0.001) {
@@ -623,12 +514,20 @@ export function mountWeb3HeroScene(container) {
 
     waterMat.uniforms.uTime.value = reducedMotion ? 0 : t;
     waterMat.uniforms.uCameraPos.value.copy(camera.position);
-    particleMat.uniforms.uTime.value = reducedMotion ? 0 : t;
-    blurPass.uniforms.uBlur.value = reducedMotion ? 0 : scrollVelocity * 0.014;
+    blurPass.uniforms.uBlur.value = reducedMotion ? 0 : scrollVelocity * 0.013;
 
     if (!reducedMotion) {
-      sculpture.position.y = Math.sin(t * 0.9) * 0.12;
-      auraLight.intensity = 24 + Math.sin(t * 1.8) * 5;
+      mandalaMesh.rotation.z = t * 0.14;
+      sacredGroup.position.y = 2.75 + Math.sin(t * 0.95) * 0.14;
+      sacredGroup.rotation.y = smX * 0.14;
+
+      const arr = pGeo.attributes.position.array;
+      for (let i = 0; i < pCount; i++) {
+        const m = pMeta[i];
+        arr[i * 3] = m.x + Math.sin(t * 0.6 + m.phase) * 0.12;
+        arr[i * 3 + 1] = ((m.y + t * m.spd + 2.6) % 5.2) - 2.6;
+      }
+      pGeo.attributes.position.needsUpdate = true;
     }
 
     composer.render();
@@ -646,6 +545,7 @@ export function mountWeb3HeroScene(container) {
     document.removeEventListener('visibilitychange', onVisibility);
     bloomPass.dispose();
     composer.dispose();
+    mandalaTex.dispose();
     scene.traverse((obj) => {
       if (obj.geometry) obj.geometry.dispose();
       if (obj.material) {
