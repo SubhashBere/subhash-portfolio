@@ -68,58 +68,44 @@ export function renderHomePage(projects = PROJECTS, games = GAMES, settings = DE
         </div>
       </div>
 
-      <!-- ADVANCED 3D SPATIAL PORTRAIT REVEAL -->
-      <section class="id-stage" id="w3-identity-stage" aria-label="Spatial identity reveal">
+      <!-- LIVE 3D PARTICLE GLOBE -> PORTRAIT MORPH STAGE -->
+      <section class="id-stage" id="w3-identity-stage" aria-label="Interactive particle globe morphing into Subhash Bere portrait">
         <div class="id-ambient-glow" aria-hidden="true"></div>
         <div class="id-spatial-grid" aria-hidden="true"></div>
 
-        <div class="id-rig">
-          <div class="id-ghost-wrap" aria-hidden="true">
-            <div class="id-ghost-top">SUBHASH BERE</div>
-            <div class="id-ghost-bot">XR ARCHITECT</div>
-          </div>
+        <div class="id-ghost-wrap" aria-hidden="true">
+          <div class="id-ghost-top">SUBHASH BERE</div>
+          <div class="id-ghost-bot">XR ARCHITECT</div>
+        </div>
 
-          <div class="id-centerpiece">
-            <div class="id-gimbal id-gimbal--outer" aria-hidden="true"></div>
-            <div class="id-gimbal id-gimbal--inner" aria-hidden="true"></div>
-            <div class="id-reticle-corners" aria-hidden="true">
-              <span></span><span></span><span></span><span></span>
-            </div>
-            <div class="id-portrait-mask">
-              <img
-                class="id-portrait-img"
-                src="./images/subhash-bere.png"
-                alt="Subhash Bere — XR Software Engineer"
-              />
-              <div class="id-portrait-grade" aria-hidden="true"></div>
-              <div class="id-scanline" aria-hidden="true"></div>
-            </div>
-            <div class="id-hud-chip" aria-hidden="true">ID // VERIFIED · XR-2026</div>
-          </div>
+        <div class="id-morph-label-top" aria-hidden="true">
+          <span>3D GLOBE &rarr; LIVE PARTICLE MORPH &middot; MOVE CURSOR TO INTERACT</span>
+        </div>
 
-          <div class="id-callout id-callout--tl">
-            <span class="id-c-idx">01 // ENGINE</span>
-            <strong>Unity 3D &amp; C#</strong>
-            <p>Real-time AR/VR architecture tuned for 120+ FPS.</p>
-          </div>
+        <div class="id-hud-chip" aria-hidden="true">ID // PARTICLE RECONSTRUCTION · 10K+ NODES</div>
 
-          <div class="id-callout id-callout--tr">
-            <span class="id-c-idx">02 // VISION</span>
-            <strong>OpenCV · YOLO · MediaPipe</strong>
-            <p>Hand, face &amp; body tracking fused into live worlds.</p>
-          </div>
+        <div class="id-callout id-callout--tl">
+          <span class="id-c-idx">01 // ENGINE</span>
+          <strong>Unity 3D &amp; C#</strong>
+          <p>Real-time AR/VR architecture tuned for 120+ FPS.</p>
+        </div>
 
-          <div class="id-callout id-callout--bl">
-            <span class="id-c-idx">03 // WEBXR</span>
-            <strong>Three.js &amp; GLSL Shaders</strong>
-            <p>Cinematic browser experiences with zero bloat.</p>
-          </div>
+        <div class="id-callout id-callout--tr">
+          <span class="id-c-idx">02 // VISION</span>
+          <strong>OpenCV · YOLO · MediaPipe</strong>
+          <p>Hand, face &amp; body tracking fused into live worlds.</p>
+        </div>
 
-          <div class="id-callout id-callout--br">
-            <span class="id-c-idx">04 // BASE</span>
-            <strong>Pune, India</strong>
-            <p>4.5+ years shipping interactive tech.</p>
-          </div>
+        <div class="id-callout id-callout--bl">
+          <span class="id-c-idx">03 // WEBXR</span>
+          <strong>Three.js &amp; GLSL Shaders</strong>
+          <p>Cinematic browser experiences with zero bloat.</p>
+        </div>
+
+        <div class="id-callout id-callout--br">
+          <span class="id-c-idx">04 // BASE</span>
+          <strong>Pune, India</strong>
+          <p>4.5+ years shipping interactive tech.</p>
         </div>
 
         <div class="id-progress-bar" aria-hidden="true">

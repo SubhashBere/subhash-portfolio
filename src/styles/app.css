@@ -1801,9 +1801,9 @@ body[data-mode='admin'] {
 
 .id-hud-chip {
   position: absolute;
-  bottom: -22px;
+  bottom: 3.4rem;
   left: 50%;
-  transform: translateX(-50%) translateZ(36px);
+  transform: translateX(-50%);
   padding: 0.34rem 0.9rem;
   border-radius: 999px;
   background: rgba(8, 12, 19, 0.92);
@@ -1814,6 +1814,33 @@ body[data-mode='admin'] {
   color: var(--ice);
   white-space: nowrap;
   z-index: 6;
+}
+
+.id-morph-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  display: block;
+}
+
+.id-morph-label-top {
+  position: absolute;
+  top: 5.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 0.32rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(8, 12, 19, 0.72);
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  color: var(--gold);
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .id-callout {
