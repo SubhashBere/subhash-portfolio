@@ -1,4 +1,5 @@
 import { PROJECTS, GAMES, SKILLS, EXPERIENCES } from '../data/siteData.js';
+import { getTechLogo, MATRIX_HIGHLIGHTS } from '../data/techLogos.js';
 import { DEFAULT_SETTINGS, toEmbedUrl, isSafeHttpOrRelativeUrl } from '../services/portfolio.js';
 
 function esc(value) {
@@ -67,48 +68,58 @@ export function renderHomePage(projects = PROJECTS, games = GAMES, settings = DE
         </div>
       </div>
 
-      <!-- HAPE / WEB3-STYLE PINNED SCROLL PORTRAIT REVEAL -->
-      <section class="id-stage" id="w3-identity-stage" aria-label="Identity reveal">
+      <!-- ADVANCED 3D SPATIAL PORTRAIT REVEAL -->
+      <section class="id-stage" id="w3-identity-stage" aria-label="Spatial identity reveal">
         <div class="id-ambient-glow" aria-hidden="true"></div>
-        <div class="id-ghost-wrap" aria-hidden="true">
-          <div class="id-ghost-top">SUBHASH BERE</div>
-          <div class="id-ghost-bot">XR ARCHITECT</div>
-        </div>
+        <div class="id-spatial-grid" aria-hidden="true"></div>
 
-        <div class="id-centerpiece">
-          <div class="id-orbital-ring" aria-hidden="true"></div>
-          <div class="id-portrait-mask">
-            <img
-              class="id-portrait-img"
-              src="./images/subhash-bere.png"
-              alt="Subhash Bere — XR Software Engineer"
-            />
-            <div class="id-portrait-grade" aria-hidden="true"></div>
+        <div class="id-rig">
+          <div class="id-ghost-wrap" aria-hidden="true">
+            <div class="id-ghost-top">SUBHASH BERE</div>
+            <div class="id-ghost-bot">XR ARCHITECT</div>
           </div>
-        </div>
 
-        <div class="id-callout id-callout--tl">
-          <span class="id-c-idx">01 // ENGINE</span>
-          <strong>Unity 3D &amp; C#</strong>
-          <p>Real-time AR/VR architecture tuned for 120+ FPS.</p>
-        </div>
+          <div class="id-centerpiece">
+            <div class="id-gimbal id-gimbal--outer" aria-hidden="true"></div>
+            <div class="id-gimbal id-gimbal--inner" aria-hidden="true"></div>
+            <div class="id-reticle-corners" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <div class="id-portrait-mask">
+              <img
+                class="id-portrait-img"
+                src="./images/subhash-bere.png"
+                alt="Subhash Bere — XR Software Engineer"
+              />
+              <div class="id-portrait-grade" aria-hidden="true"></div>
+              <div class="id-scanline" aria-hidden="true"></div>
+            </div>
+            <div class="id-hud-chip" aria-hidden="true">ID // VERIFIED · XR-2026</div>
+          </div>
 
-        <div class="id-callout id-callout--tr">
-          <span class="id-c-idx">02 // VISION</span>
-          <strong>OpenCV · YOLO · MediaPipe</strong>
-          <p>Hand, face &amp; body tracking fused into live worlds.</p>
-        </div>
+          <div class="id-callout id-callout--tl">
+            <span class="id-c-idx">01 // ENGINE</span>
+            <strong>Unity 3D &amp; C#</strong>
+            <p>Real-time AR/VR architecture tuned for 120+ FPS.</p>
+          </div>
 
-        <div class="id-callout id-callout--bl">
-          <span class="id-c-idx">03 // WEBXR</span>
-          <strong>Three.js &amp; GLSL Shaders</strong>
-          <p>Cinematic browser experiences with zero bloat.</p>
-        </div>
+          <div class="id-callout id-callout--tr">
+            <span class="id-c-idx">02 // VISION</span>
+            <strong>OpenCV · YOLO · MediaPipe</strong>
+            <p>Hand, face &amp; body tracking fused into live worlds.</p>
+          </div>
 
-        <div class="id-callout id-callout--br">
-          <span class="id-c-idx">04 // BASE</span>
-          <strong>Pune, India</strong>
-          <p>4.5+ years shipping interactive tech.</p>
+          <div class="id-callout id-callout--bl">
+            <span class="id-c-idx">03 // WEBXR</span>
+            <strong>Three.js &amp; GLSL Shaders</strong>
+            <p>Cinematic browser experiences with zero bloat.</p>
+          </div>
+
+          <div class="id-callout id-callout--br">
+            <span class="id-c-idx">04 // BASE</span>
+            <strong>Pune, India</strong>
+            <p>4.5+ years shipping interactive tech.</p>
+          </div>
         </div>
 
         <div class="id-progress-bar" aria-hidden="true">
@@ -338,23 +349,71 @@ export function renderAboutPage(experiences = EXPERIENCES, settings = DEFAULT_SE
 }
 
 export function renderExpertisePage(skills = SKILLS) {
+  const allTechPills = ['Unity', 'Unreal Engine', 'AR / VR', 'Computer Vision', 'Three.js', 'WebGL', 'Python', 'C#'];
   return `
     <main>
-      <section class="w3-inner-hero">
-        <div class="w3-container">
-          <p class="w3-eyebrow">03 // CAPABILITIES</p>
-          <h1>Technical <em>Matrix</em></h1>
-          <p class="w3-lead">Spatial engineering, computer vision, WebGL shaders, and real-time systems across mobile, standalone VR, and web.</p>
+      <section class="w3-inner-hero matrix-hero">
+        <div class="w3-container matrix-hero-grid">
+          <div>
+            <p class="w3-eyebrow">03 // EXPERTISE</p>
+            <h1 class="matrix-title">Technical<br/><span>Matrix</span></h1>
+            <p class="w3-lead">Spatial engineering, computer vision, WebGL shaders, and real-time systems across mobile, standalone VR, and web.</p>
+          </div>
+          <div class="matrix-orbit-showcase" aria-hidden="true">
+            <div class="matrix-ring"></div>
+            <div class="matrix-core-cube">
+              ${getTechLogo('Unity')}
+              <span>Unity</span>
+            </div>
+            ${MATRIX_HIGHLIGHTS.slice(1, 5)
+              .map(
+                (item, idx) => `
+              <div class="matrix-float-tile matrix-float-tile--${idx + 1}">
+                ${getTechLogo(item.label)}
+                <span>${esc(item.label)}</span>
+              </div>`
+              )
+              .join('')}
+          </div>
         </div>
       </section>
+
       <section class="w3-section">
-        <div class="w3-container skills-page-grid">
-          ${skills.map((s, i) => `
-            <div class="w3-card skill-panel">
-              <span class="w3-idx">0${i + 1}</span>
-              <h3 style="font-family:var(--font-display); font-size:1.35rem; margin-top:0.5rem;">${esc(s.group)}</h3>
-              <ul>${(s.items || []).map((item) => `<li>&rsaquo; ${esc(item)}</li>`).join('')}</ul>
-            </div>`).join('')}
+        <div class="w3-container">
+          <div class="skills-page-grid">
+            ${skills
+              .map(
+                (s, i) => `
+              <div class="w3-card skill-panel matrix-card">
+                <div class="w3-card-top">
+                  <span class="w3-idx">${String(i + 1).padStart(2, '0')}</span>
+                  <span class="w3-badge">${(s.items || []).length} TOOLS</span>
+                </div>
+                <h3 style="font-family:var(--font-display); font-size:1.45rem; margin-top:0.65rem;">${esc(s.group)}</h3>
+                <ul class="tech-logo-list">
+                  ${(s.items || [])
+                    .map(
+                      (item) => `
+                    <li class="tech-logo-item">
+                      <span class="tech-logo-icon">${getTechLogo(item)}</span>
+                      <span class="tech-logo-name">${esc(item)}</span>
+                    </li>`
+                    )
+                    .join('')}
+                </ul>
+                <a href="#/work" class="matrix-explore-link">Explore Projects &rarr;</a>
+              </div>`
+              )
+              .join('')}
+          </div>
+
+          <div class="matrix-bottom-strip">
+            <span class="matrix-strip-label">Turn Ideas Into Immersive Reality</span>
+            <div class="matrix-pill-row">
+              ${allTechPills.map((t) => `<span class="matrix-pill">${esc(t)}</span>`).join('')}
+            </div>
+            <a href="#/contact" class="w3-btn-ghost">Let&apos;s Build Something Amazing &rarr;</a>
+          </div>
         </div>
       </section>
       ${renderFooter()}

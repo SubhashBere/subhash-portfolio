@@ -179,9 +179,9 @@ export function mountWeb3HeroScene(container) {
   fillIce.position.set(10, 5, -6);
   scene.add(fillIce);
 
-  // 1. Dark Reflective Interactive GLSL Water Floor
+  // 1. Dark Reflective Interactive GLSL Water Floor (optimized 84x84 mesh for snappy frame times)
   const ripples = Array.from({ length: MAX_RIPPLES }, () => new THREE.Vector4(0, 0, 10, 0));
-  const waterGeo = new THREE.PlaneGeometry(110, 110, 128, 128);
+  const waterGeo = new THREE.PlaneGeometry(110, 110, 84, 84);
   waterGeo.rotateX(-Math.PI / 2);
   const waterMat = new THREE.ShaderMaterial({
     vertexShader: WATER_VERT,

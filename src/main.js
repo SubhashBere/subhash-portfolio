@@ -78,6 +78,8 @@ let adminState = {
 
 let disposeHero3D = null;
 let disposeScrollFX = null;
+let currentRoute = null;
+let deferredInitTimer = null;
 
 function updatePageSeo(title, description) {
   if (title) document.title = title;
@@ -173,9 +175,17 @@ function setToast(msg) {
 
 function bindPageEvents(route) {
   if (route === '/') {
-    const hero = document.getElementById('w3-hero');
-    if (hero) disposeHero3D = mountWeb3HeroScene(hero);
-    disposeScrollFX = initHomeScrollChoreography();
+    // Defer heavy WebGL shader compile & ScrollTrigger pin off the interaction paint frame (fixes 305ms INP)
+    deferredInitTimer = setTimeout(() => {
+      deferredInitTimer = null;
+      const hero = document.getElementById('w3-hero');
+      if (hero && currentRoute === '/') {
+        disposeHero3D = mountWeb3HeroScene(hero);
+      }
+      if (currentRoute === '/') {
+        disposeScrollFX = initHomeScrollChoreography();
+      }
+    }, 0);
   }
 
   bindMagneticButtons(appRoot);
@@ -544,8 +554,16 @@ function bindAdminEvents() {
 }
 
 async function renderRoute(route) {
+  // Fast path: clicking active nav brand (#/) or same route just scrolls to top (sub-10ms INP)
+  if (route === currentRoute && !route.startsWith('/admin')) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
+  if (deferredInitTimer) { clearTimeout(deferredInitTimer); deferredInitTimer = null; }
   if (disposeHero3D) { disposeHero3D(); disposeHero3D = null; }
   if (disposeScrollFX) { disposeScrollFX(); disposeScrollFX = null; }
+  currentRoute = route;
   document.body.dataset.mode = route.startsWith('/admin') ? 'admin' : 'public';
   window.scrollTo(0, 0);
   setActiveNav(route);
@@ -604,6 +622,14 @@ async function renderRoute(route) {
   appRoot.innerHTML = html;
   bindPageEvents(route);
 }
+
+// Prevent default hash re-dispatch cost when clicking brand logo while already on #/
+document.querySelector('.nav-brand')?.addEventListener('click', (e) => {
+  if (currentRoute === '/') {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+});
 
 runCalibrationPreloader();
 initCommandPalette({
