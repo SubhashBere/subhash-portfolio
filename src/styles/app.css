@@ -2133,16 +2133,16 @@ body[data-mode='admin'] {
 @keyframes w3RouteFade {
   from {
     opacity: 0;
-    filter: blur(6px);
-    transform: translateY(12px);
+    filter: blur(5px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
-    filter: blur(0px);
-    transform: translateY(0);
+    filter: none;
+    transform: none;
   }
 }
 
 .w3-route-enter {
-  animation: w3RouteFade 340ms var(--ease) both;
+  animation: w3RouteFade 320ms var(--ease);
 }

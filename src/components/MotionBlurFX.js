@@ -1,6 +1,7 @@
 /**
- * Lightweight site-wide smooth scroll-velocity skew & cinematic route wipe.
- * Respects prefers-reduced-motion and snaps razor-sharp to 0 at rest.
+ * Lightweight site-wide smooth scroll-velocity skew & cinematic route fade.
+ * NEVER leaves transform/filter on #app after animation so position:fixed
+ * ScrollTrigger pins stay anchored strictly to the browser viewport!
  */
 export function initGlobalVelocityFX() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -39,11 +40,25 @@ export function initGlobalVelocityFX() {
   );
 }
 
+let cleanupTimer = null;
+
 export function triggerRouteFlash() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const app = document.getElementById('app');
   if (!app) return;
+
+  if (cleanupTimer) {
+    clearTimeout(cleanupTimer);
+    cleanupTimer = null;
+  }
+
   app.classList.remove('w3-route-enter');
-  // Trigger fresh CSS entrance animation on the next frame
-  requestAnimationFrame(() => app.classList.add('w3-route-enter'));
+  // Start entrance animation cleanly and ALWAYS strip the class once finished
+  requestAnimationFrame(() => {
+    app.classList.add('w3-route-enter');
+    cleanupTimer = setTimeout(() => {
+      app.classList.remove('w3-route-enter');
+      cleanupTimer = null;
+    }, 380);
+  });
 }

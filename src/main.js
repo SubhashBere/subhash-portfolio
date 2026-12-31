@@ -621,7 +621,7 @@ async function renderRoute(route) {
   }
 
   appRoot.innerHTML = html;
-  triggerRouteFlash();
+  if (route !== '/') triggerRouteFlash();
   bindPageEvents(route);
 }
 
