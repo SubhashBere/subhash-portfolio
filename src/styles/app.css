@@ -37,7 +37,7 @@ body {
   background: var(--void);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
-  overflow-x: clip;
+  overflow-x: hidden;
 }
 
 /* Subtle procedural film grain overlay for Web3 tactile depth */
@@ -300,8 +300,8 @@ body[data-mode='admin'] .nav-cta-pill {
   z-index: 1;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(5, 6, 8, 0.86) 0%, rgba(5, 6, 8, 0.48) 38%, rgba(5, 6, 8, 0.05) 68%),
-    linear-gradient(to top, rgba(5, 6, 8, 0.92) 0%, transparent 32%);
+    linear-gradient(90deg, rgba(5, 6, 8, 0.88) 0%, rgba(5, 6, 8, 0.56) 28%, rgba(5, 6, 8, 0.0) 48%),
+    linear-gradient(to top, rgba(5, 6, 8, 0.9) 0%, transparent 24%);
 }
 
 .w3-hero-inner {
@@ -318,7 +318,7 @@ body[data-mode='admin'] .nav-cta-pill {
 
 .w3-hero-copy {
   max-width: 520px;
-  padding-top: clamp(2rem, 8vh, 5rem);
+  padding-top: clamp(2.5rem, 11vh, 6rem);
 }
 
 .w3-status-pill {
@@ -347,12 +347,12 @@ body[data-mode='admin'] .nav-cta-pill {
 
 .w3-headline {
   font-family: var(--font-display);
-  font-size: clamp(2.35rem, 4.3vw, 4.15rem);
+  font-size: clamp(2.25rem, 4.1vw, 4.15rem);
   font-weight: 800;
-  line-height: 0.94;
-  letter-spacing: -0.03em;
+  line-height: 0.96;
+  letter-spacing: -0.025em;
   text-transform: uppercase;
-  margin-bottom: 1.15rem;
+  margin-bottom: 1.05rem;
 }
 
 .w3-headline .hl-gradient {
@@ -1613,25 +1613,18 @@ body[data-mode='admin'] {
   }
 }
 
-/* ===== STICKY SCROLL TRACK FOR PARTICLE GLOBE -> PORTRAIT MORPH ===== */
-.id-scroll-track {
-  position: relative;
-  height: 260vh;
-  background: var(--void);
-  border-bottom: 1px solid var(--line);
-}
-
+/* ===== ADVANCED 3D SPATIAL PORTRAIT REVEAL ===== */
 .id-stage {
-  position: sticky;
-  top: 0;
+  position: relative;
   height: 100svh;
-  min-height: 620px;
+  min-height: 660px;
   background: var(--void);
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   perspective: 1400px;
+  border-bottom: 1px solid var(--line);
 }
 
 .id-rig {
@@ -1836,31 +1829,19 @@ body[data-mode='admin'] {
   display: block;
 }
 
-.id-photo-reveal-wrap {
+.id-clean-photo {
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: min(360px, 72vw);
-  aspect-ratio: 4 / 4.8;
-  border-radius: 22px;
-  overflow: hidden;
+  height: min(68vh, 520px);
+  width: auto;
+  max-width: 82vw;
   z-index: 3;
   opacity: 0;
-  clip-path: circle(0% at 50% 48%);
-  border: 1px solid rgba(212, 175, 106, 0.48);
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75), 0 0 36px rgba(124, 232, 255, 0.14);
-  background: #f4f6f9;
   pointer-events: none;
-  will-change: opacity, clip-path;
-}
-
-.id-clean-photo-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top center;
-  display: block;
+  image-rendering: -webkit-optimize-contrast;
+  will-change: opacity;
 }
 
 .id-morph-label-top {

@@ -1,68 +1,97 @@
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
 import { mountParticleGlobeMorph } from './ParticleGlobeMorph.js';
 
+gsap.registerPlugin(ScrollTrigger);
+
 /**
- * Rock-Solid CSS Sticky + Direct Scroll Math Portrait Morph Choreography.
- * Zero dependency on GSAP ScrollTrigger pinning (which can break with overflow-x: hidden).
- * Works smoothly and reliably on desktop, trackpads, mouse wheels, and mobile touch!
+ * Live 3D Particle Globe -> Portrait Morph Choreography:
+ * - Mounts the GPU GLSL Fibonacci globe sampling your actual portrait pixels
+ * - Pinning #w3-identity-stage scrubs the morph progress (0 -> 1) so particles
+ *   fly off the spinning 3D globe and reshape into your living portrait!
+ * - Opposing ghost typography, receding grid, and 4 HUD callouts lock in
  */
 export function initHomeScrollChoreography() {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const track = document.getElementById('w3-identity-track');
   const stage = document.getElementById('w3-identity-stage');
-  if (!track || !stage) return () => {};
+  if (!stage) return () => {};
 
   const morph = mountParticleGlobeMorph(stage, { imageUrl: './images/subhash-bere.png' });
-
-  const wordTop = stage.querySelector('.id-ghost-top');
-  const wordBot = stage.querySelector('.id-ghost-bot');
-  const progressBar = stage.querySelector('.id-progress-fill');
-  const hudChip = stage.querySelector('.id-hud-chip');
-  const callouts = Array.from(stage.querySelectorAll('.id-callout'));
 
   if (reducedMotion) {
     morph.setProgress(1);
     stage.classList.add('is-static-reveal');
-    callouts.forEach((c) => { c.style.opacity = '1'; c.style.transform = 'none'; });
     return () => morph.dispose();
   }
 
-  function updateFromScroll() {
-    const rect = track.getBoundingClientRect();
-    const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
-    // 0 when top of track hits top of viewport -> 1 when bottom hits bottom
-    const progress = Math.max(0, Math.min(1, -rect.top / scrollable));
+  const lenis = new Lenis({
+    duration: 1.08,
+    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    smoothWheel: true,
+  });
+  lenis.on('scroll', ScrollTrigger.update);
 
-    morph.setProgress(progress);
+  const rafCallback = (time) => lenis.raf(time * 1000);
+  gsap.ticker.add(rafCallback);
+  gsap.ticker.lagSmoothing(0);
 
-    if (wordTop) {
-      wordTop.style.transform = `translate3d(${(-14 + progress * 26).toFixed(2)}%, 0, 0)`;
+  const ctx = gsap.context(() => {
+    const wordTop = stage.querySelector('.id-ghost-top');
+    const wordBot = stage.querySelector('.id-ghost-bot');
+    const grid = stage.querySelector('.id-spatial-grid');
+    const hudChip = stage.querySelector('.id-hud-chip');
+    const progressBar = stage.querySelector('.id-progress-fill');
+    const callouts = gsap.utils.toArray('.id-callout', stage);
+
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: stage,
+        start: 'top top',
+        end: '+=200%',
+        scrub: 0.6,
+        pin: true,
+        anticipatePin: 1,
+        onUpdate: (self) => {
+          morph.setProgress(self.progress);
+        },
+      },
+    });
+
+    if (grid) {
+      tl.fromTo(grid, { opacity: 0.22, yPercent: 18 }, { opacity: 0.65, yPercent: 0, ease: 'none', duration: 1 }, 0);
     }
-    if (wordBot) {
-      wordBot.style.transform = `translate3d(${(14 - progress * 26).toFixed(2)}%, 0, 0)`;
-    }
-    if (progressBar) {
-      progressBar.style.transform = `scaleX(${progress.toFixed(4)})`;
-    }
-    if (hudChip) {
-      const chipOpacity = Math.max(0, Math.min(1, (progress - 0.45) / 0.2));
-      hudChip.style.opacity = String(chipOpacity);
-    }
+    if (wordTop) tl.fromTo(wordTop, { xPercent: -15 }, { xPercent: 12, ease: 'none', duration: 1 }, 0);
+    if (wordBot) tl.fromTo(wordBot, { xPercent: 15 }, { xPercent: -12, ease: 'none', duration: 1 }, 0);
+    if (hudChip) tl.fromTo(hudChip, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.25 }, 0.55);
+    if (progressBar) tl.fromTo(progressBar, { scaleX: 0 }, { scaleX: 1, ease: 'none', duration: 1 }, 0);
 
     callouts.forEach((el, idx) => {
-      const start = 0.14 + idx * 0.14;
-      const t = Math.max(0, Math.min(1, (progress - start) / 0.18));
-      el.style.opacity = String(t);
-      el.style.transform = `translate3d(0, ${((1 - t) * 24).toFixed(1)}px, 0)`;
+      const startAt = 0.22 + idx * 0.16;
+      tl.fromTo(el, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.2, ease: 'power2.out' }, startAt);
     });
-  }
 
-  updateFromScroll();
-  window.addEventListener('scroll', updateFromScroll, { passive: true });
-  window.addEventListener('resize', updateFromScroll, { passive: true });
+    gsap.utils.toArray('.w3-bento-card').forEach((card, i) => {
+      gsap.from(card, {
+        y: 34,
+        opacity: 0,
+        duration: 0.7,
+        delay: (i % 3) * 0.08,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: card,
+          start: 'top 90%',
+          once: true,
+        },
+      });
+    });
+  }, stage);
 
   return () => {
-    window.removeEventListener('scroll', updateFromScroll);
-    window.removeEventListener('resize', updateFromScroll);
     morph.dispose();
+    ctx.revert();
+    gsap.ticker.remove(rafCallback);
+    lenis.destroy();
   };
 }

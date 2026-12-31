@@ -350,25 +350,24 @@ export function mountParticleGlobeMorph(container, { imageUrl = './images/subhas
     globeGroup.scale.setScalar(1.0 + morphCurrent * 0.22);
     outerRing.rotation.z = t * 0.2;
     innerRing.rotation.x = -t * 0.16;
-    // Smoothly wipe in the crisp native <img> portrait while dissolving particles & wireframe completely
-    const cleanImgWrap = container.querySelector('.id-photo-reveal-wrap');
-    const cleanT = Math.max(0, Math.min(1, (morphCurrent - 0.42) / 0.34));
+    // Smoothly dissolve wireframe lines & ALL dot noise as razor-sharp HD portrait locks in
+    const cleanT = Math.max(0, Math.min(1, (morphCurrent - 0.52) / 0.28));
     const smoothClean = cleanT * cleanT * (3 - 2 * cleanT);
 
-    wireSphere.material.opacity = 0.065 * Math.max(0, 1 - morphCurrent * 1.8);
-    ringMatIce.opacity = 0.22 * (1 - smoothClean * 0.45);
-    ringMatGold.opacity = 0.34 * (1 - smoothClean * 0.35);
+    wireSphere.material.opacity = 0.065 * Math.max(0, 1 - morphCurrent * 1.65);
+    ringMatIce.opacity = 0.22 * (1 - smoothClean * 0.72);
+    ringMatGold.opacity = 0.32 * (1 - smoothClean * 0.58);
 
-    if (cleanImgWrap) {
-      cleanImgWrap.style.opacity = String(smoothClean);
-      cleanImgWrap.style.clipPath = `circle(${(smoothClean * 58).toFixed(1)}% at 50% 48%)`;
+    if (cleanPhotoCanvas) {
+      cleanPhotoCanvas.style.opacity = String(smoothClean);
+      cleanPhotoCanvas.style.transform = 'translate(-50%, -50%)';
     }
 
     if (points && pointsMat) {
       points.rotation.y = spinWeight * Math.sin(t * 0.45) * 0.65;
       pointsMat.uniforms.uMorph.value = morphCurrent;
       pointsMat.uniforms.uTime.value = t;
-      pointsMat.uniforms.uOpacity.value = Math.max(0, 1 - smoothClean * 1.15);
+      pointsMat.uniforms.uOpacity.value = Math.max(0, 1 - smoothClean * 1.05);
     }
 
     renderer.render(scene, camera);
