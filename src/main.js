@@ -35,6 +35,7 @@ import {
 import { renderAdminPage, getAdminSession } from './admin/AdminApp.js';
 import { openLevelCompleteGame } from './components/LevelComplete3D.js';
 import { mountWeb3HeroScene } from './components/Web3HeroScene.js';
+import { initHomeScrollChoreography } from './components/ScrollPortraitStage.js';
 import {
   runCalibrationPreloader,
   bindMagneticButtons,
@@ -76,6 +77,7 @@ let adminState = {
 };
 
 let disposeHero3D = null;
+let disposeScrollFX = null;
 
 function updatePageSeo(title, description) {
   if (title) document.title = title;
@@ -173,6 +175,7 @@ function bindPageEvents(route) {
   if (route === '/') {
     const hero = document.getElementById('w3-hero');
     if (hero) disposeHero3D = mountWeb3HeroScene(hero);
+    disposeScrollFX = initHomeScrollChoreography();
   }
 
   bindMagneticButtons(appRoot);
@@ -542,6 +545,7 @@ function bindAdminEvents() {
 
 async function renderRoute(route) {
   if (disposeHero3D) { disposeHero3D(); disposeHero3D = null; }
+  if (disposeScrollFX) { disposeScrollFX(); disposeScrollFX = null; }
   document.body.dataset.mode = route.startsWith('/admin') ? 'admin' : 'public';
   window.scrollTo(0, 0);
   setActiveNav(route);

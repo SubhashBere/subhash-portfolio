@@ -67,6 +67,55 @@ export function renderHomePage(projects = PROJECTS, games = GAMES, settings = DE
         </div>
       </div>
 
+      <!-- HAPE / WEB3-STYLE PINNED SCROLL PORTRAIT REVEAL -->
+      <section class="id-stage" id="w3-identity-stage" aria-label="Identity reveal">
+        <div class="id-ambient-glow" aria-hidden="true"></div>
+        <div class="id-ghost-wrap" aria-hidden="true">
+          <div class="id-ghost-top">SUBHASH BERE</div>
+          <div class="id-ghost-bot">XR ARCHITECT</div>
+        </div>
+
+        <div class="id-centerpiece">
+          <div class="id-orbital-ring" aria-hidden="true"></div>
+          <div class="id-portrait-mask">
+            <img
+              class="id-portrait-img"
+              src="./images/subhash-bere.png"
+              alt="Subhash Bere — XR Software Engineer"
+            />
+            <div class="id-portrait-grade" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="id-callout id-callout--tl">
+          <span class="id-c-idx">01 // ENGINE</span>
+          <strong>Unity 3D &amp; C#</strong>
+          <p>Real-time AR/VR architecture tuned for 120+ FPS.</p>
+        </div>
+
+        <div class="id-callout id-callout--tr">
+          <span class="id-c-idx">02 // VISION</span>
+          <strong>OpenCV · YOLO · MediaPipe</strong>
+          <p>Hand, face &amp; body tracking fused into live worlds.</p>
+        </div>
+
+        <div class="id-callout id-callout--bl">
+          <span class="id-c-idx">03 // WEBXR</span>
+          <strong>Three.js &amp; GLSL Shaders</strong>
+          <p>Cinematic browser experiences with zero bloat.</p>
+        </div>
+
+        <div class="id-callout id-callout--br">
+          <span class="id-c-idx">04 // BASE</span>
+          <strong>Pune, India</strong>
+          <p>4.5+ years shipping interactive tech.</p>
+        </div>
+
+        <div class="id-progress-bar" aria-hidden="true">
+          <span class="id-progress-fill"></span>
+        </div>
+      </section>
+
       <section class="w3-section">
         <div class="w3-container">
           <div class="w3-sec-head">
