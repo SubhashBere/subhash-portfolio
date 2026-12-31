@@ -33,9 +33,9 @@ import {
   renderContactPage,
 } from './pages/Pages.js';
 import { renderAdminPage, getAdminSession } from './admin/AdminApp.js';
-import { openLevelCompleteGame } from './components/LevelComplete3D.js';
 import { mountWeb3HeroScene } from './components/Web3HeroScene.js';
 import { initHomeScrollChoreography } from './components/ScrollPortraitStage.js';
+import { initGlobalVelocityFX, triggerRouteFlash } from './components/MotionBlurFX.js';
 import {
   runCalibrationPreloader,
   bindMagneticButtons,
@@ -225,6 +225,7 @@ function bindPageEvents(route) {
         await submitContactMessage({ name, email, message });
         if (status) status.textContent = 'Message sent! Launching celebration...';
         contactForm.reset();
+        const { openLevelCompleteGame } = await import('./components/LevelComplete3D.js');
         openLevelCompleteGame({ senderName: name });
       } catch (err) {
         if (status) status.textContent = err.message || 'Could not send message.';
@@ -620,6 +621,7 @@ async function renderRoute(route) {
   }
 
   appRoot.innerHTML = html;
+  triggerRouteFlash();
   bindPageEvents(route);
 }
 
@@ -632,6 +634,7 @@ document.querySelector('.nav-brand')?.addEventListener('click', (e) => {
 });
 
 runCalibrationPreloader();
+initGlobalVelocityFX();
 initCommandPalette({
   getItems: () => [
     { label: 'Home // XR Portal', href: '#/', group: 'Route' },

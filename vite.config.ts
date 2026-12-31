@@ -7,4 +7,15 @@ export default defineConfig({
       ignored: ['**/*.pdf'],
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          three: ['three'],
+          gsap: ['gsap', 'lenis'],
+          supabase: ['@supabase/supabase-js'],
+        },
+      },
+    },
+  },
 });

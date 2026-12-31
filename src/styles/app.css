@@ -750,8 +750,12 @@ body[data-mode='admin'] .nav-cta-pill {
 
 /* Inner Page Banners & Filters */
 .w3-inner-hero {
+  position: relative;
+  overflow: hidden;
   padding: 120px clamp(1.1rem, 4vw, 3.25rem) 3.5rem;
-  background: linear-gradient(180deg, #0b1019 0%, #050608 100%);
+  background:
+    radial-gradient(circle at 82% 28%, rgba(124, 232, 255, 0.14) 0%, rgba(212, 175, 106, 0.08) 28%, transparent 60%),
+    linear-gradient(180deg, #0b1019 0%, #050608 100%);
   border-bottom: 1px solid var(--line);
 }
 
@@ -2115,4 +2119,30 @@ body[data-mode='admin'] {
   .matrix-bottom-strip {
     border-radius: 16px;
   }
+}
+
+/* ===== SITE-WIDE SCROLL VELOCITY SKEW & CINEMATIC BLUR TRANSITION ===== */
+.w3-bento-grid,
+.skills-page-grid,
+.timeline-list {
+  transform: skewY(var(--scroll-skew, 0deg));
+  transform-origin: center center;
+  will-change: transform;
+}
+
+@keyframes w3RouteFade {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translateY(0);
+  }
+}
+
+.w3-route-enter {
+  animation: w3RouteFade 340ms var(--ease) both;
 }
